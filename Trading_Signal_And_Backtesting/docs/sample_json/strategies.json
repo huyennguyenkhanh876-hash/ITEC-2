@@ -1,0 +1,27 @@
+[
+  {
+    "id": "ai_bilstm",
+    "name": "AI-based (BiLSTM H05 + xác nhận 4 chỉ báo)",
+    "required": true
+  },
+  {
+    "id": "moving_average",
+    "name": "Moving Average (SMA20 cắt SMA50)",
+    "required": true
+  },
+  {
+    "id": "rsi",
+    "name": "RSI (dưới 30 mua, trên 70 bán)",
+    "required": true
+  },
+  {
+    "id": "buy_and_hold",
+    "name": "Buy & Hold (1 hợp đồng VN30F1M)",
+    "required": true
+  },
+  {
+    "id": "ai_bilstm_raw",
+    "name": "AI thô (BiLSTM H05, không xác nhận chỉ báo)",
+    "required": false
+  }
+]

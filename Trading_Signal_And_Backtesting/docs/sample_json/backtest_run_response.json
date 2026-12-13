@@ -1,0 +1,366 @@
+{
+  "config": {
+    "start": "2026-10-01",
+    "end": "2026-11-30",
+    "initial_capital": 200000000.0,
+    "fee_per_side": 7975,
+    "pit_rate": 0.001,
+    "slippage_ticks": 2.0,
+    "monthly_collateral_fee": 100000.0,
+    "use_sl_tp": true,
+    "exit_mode": "session",
+    "signal": {
+      "min_confirmations": 2,
+      "rsi_period": 14,
+      "rsi_lower": 30,
+      "rsi_mid": 50,
+      "rsi_upper": 70,
+      "macd_fast": 12,
+      "macd_slow": 26,
+      "macd_signal": 9,
+      "sma_fast": 20,
+      "sma_slow": 50,
+      "ichimoku_tenkan": 9,
+      "ichimoku_kijun": 26,
+      "ichimoku_senkou_b": 52,
+      "ichimoku_displacement": 26,
+      "atr_period": 14
+    },
+    "risk": {
+      "sl_atr_mult": 2.0,
+      "tp_atr_mult": 4.0,
+      "risk_pct": 1.5,
+      "contract_cap": 1,
+      "broker_margin": 0.2,
+      "margin_allocation": 0.65
+    }
+  },
+  "comparison": [
+    {
+      "strategy": "ai_bilstm",
+      "name": "AI-based (BiLSTM H05 + xác nhận 4 chỉ báo)",
+      "total_return_pct": -0.6941575000000033,
+      "annualized_return_pct": -4.093332297697206,
+      "win_rate_pct": 42.857142857142854,
+      "max_drawdown_pct": -1.28898211484193,
+      "sharpe_ratio": -1.5563068291953066,
+      "profit_factor": 0.5071326801139807,
+      "total_trades": 7,
+      "net_pnl_vnd": -1388314.9999999998,
+      "final_equity_vnd": 198611685.0,
+      "total_cost_vnd": 808315.0000000001,
+      "exposure_pct": 2.1594684385382057
+    },
+    {
+      "strategy": "buy_and_hold",
+      "name": "Buy & Hold (1 hợp đồng VN30F1M)",
+      "total_return_pct": -7.893551249999997,
+      "annualized_return_pct": -38.94232990625432,
+      "win_rate_pct": 0.0,
+      "max_drawdown_pct": -9.050067388808468,
+      "sharpe_ratio": -3.0704628390148203,
+      "profit_factor": 0.0,
+      "total_trades": 1,
+      "net_pnl_vnd": -15787102.5,
+      "final_equity_vnd": 184212897.5,
+      "total_cost_vnd": 287102.5,
+      "exposure_pct": 99.94462901439645
+    }
+  ],
+  "results": {
+    "ai_bilstm": {
+      "strategy": "ai_bilstm",
+      "name": "AI-based (BiLSTM H05 + xác nhận 4 chỉ báo)",
+      "config": {
+        "start": "2026-10-01",
+        "end": "2026-11-30",
+        "initial_capital": 200000000.0,
+        "fee_per_side": 7975,
+        "pit_rate": 0.001,
+        "slippage_ticks": 2.0,
+        "monthly_collateral_fee": 100000.0,
+        "use_sl_tp": true,
+        "exit_mode": "session",
+        "signal": {
+          "min_confirmations": 2,
+          "rsi_period": 14,
+          "rsi_lower": 30,
+          "rsi_mid": 50,
+          "rsi_upper": 70,
+          "macd_fast": 12,
+          "macd_slow": 26,
+          "macd_signal": 9,
+          "sma_fast": 20,
+          "sma_slow": 50,
+          "ichimoku_tenkan": 9,
+          "ichimoku_kijun": 26,
+          "ichimoku_senkou_b": 52,
+          "ichimoku_displacement": 26,
+          "atr_period": 14
+        },
+        "risk": {
+          "sl_atr_mult": 2.0,
+          "tp_atr_mult": 4.0,
+          "risk_pct": 1.5,
+          "contract_cap": 1,
+          "broker_margin": 0.2,
+          "margin_allocation": 0.65
+        }
+      },
+      "metrics": {
+        "total_return_pct": -0.6941575000000033,
+        "annualized_return_pct": -4.093332297697206,
+        "win_rate_pct": 42.857142857142854,
+        "max_drawdown_pct": -1.28898211484193,
+        "sharpe_ratio": -1.5563068291953066,
+        "profit_factor": 0.5071326801139807,
+        "total_trades": 7,
+        "net_pnl_vnd": -1388314.9999999998,
+        "final_equity_vnd": 198611685.0,
+        "gross_pnl_vnd": -580000.0,
+        "total_cost_vnd": 808315.0000000001,
+        "avg_net_trade_vnd": -198330.71428571426,
+        "long_trades": 0,
+        "short_trades": 7,
+        "exit_reasons": {
+          "session_end": 4,
+          "stop_loss": 2,
+          "take_profit": 1
+        },
+        "exposure_pct": 2.1594684385382057,
+        "trading_days": 42,
+        "decision_bars": 1806,
+        "signals_generated": 9,
+        "signals_blocked_in_position": 2,
+        "rejected_by_margin_or_risk": 0,
+        "period_start": "2026-10-01 09:20:00",
+        "period_end": "2026-11-30 14:30:00"
+      },
+      "equity_curve": [
+        {
+          "time": "2026-10-01T09:25:00",
+          "equity": 200000000.0,
+          "realized_equity": 200000000.0,
+          "position": 0,
+          "drawdown_pct": 0.0
+        },
+        {
+          "time": "2026-10-07T10:10:00",
+          "equity": 200061881.75,
+          "realized_equity": 200061881.75,
+          "position": 0,
+          "drawdown_pct": -0.06399832658974258
+        },
+        {
+          "time": "2026-10-13T10:55:00",
+          "equity": 200061881.75,
+          "realized_equity": 200061881.75,
+          "position": 0,
+          "drawdown_pct": -0.06399832658974258
+        },
+        {
+          "time": "2026-10-19T13:15:00",
+          "equity": 200061881.75,
+          "realized_equity": 200061881.75,
+          "position": 0,
+          "drawdown_pct": -0.06399832658974258
+        },
+        {
+          "time": "2026-10-23T14:00:00",
+          "equity": 200061881.75,
+          "realized_equity": 200061881.75,
+          "position": 0,
+          "drawdown_pct": -0.06399832658974258
+        },
+        {
+          "time": "2026-10-30T09:35:00",
+          "equity": 200061881.75,
+          "realized_equity": 200061881.75,
+          "position": 0,
+          "drawdown_pct": -0.06399832658974258
+        },
+        {
+          "time": "2026-11-05T10:20:00",
+          "equity": 198938157.0,
+          "realized_equity": 198938157.0,
+          "position": 0,
+          "drawdown_pct": -1.0381452908145627
+        },
+        {
+          "time": "2026-11-11T11:05:00",
+          "equity": 198441233.85,
+          "realized_equity": 198441233.85,
+          "position": 0,
+          "drawdown_pct": -1.2853398829104856
+        },
+        {
+          "time": "2026-11-17T13:25:00",
+          "equity": 198433912.05,
+          "realized_equity": 198433912.05,
+          "position": 0,
+          "drawdown_pct": -1.28898211484193
+        },
+        {
+          "time": "2026-11-23T14:10:00",
+          "equity": 199737320.4,
+          "realized_equity": 199737320.4,
+          "position": 0,
+          "drawdown_pct": -0.6406011822718272
+        },
+        {
+          "time": "2026-11-30T14:30:00",
+          "equity": 198611685.0,
+          "realized_equity": 198611685.0,
+          "position": 0,
+          "drawdown_pct": -1.2005488996436942
+        }
+      ]
+    },
+    "buy_and_hold": {
+      "strategy": "buy_and_hold",
+      "name": "Buy & Hold (1 hợp đồng VN30F1M)",
+      "config": {
+        "start": "2026-10-01",
+        "end": "2026-11-30",
+        "initial_capital": 200000000.0,
+        "fee_per_side": 7975,
+        "pit_rate": 0.001,
+        "slippage_ticks": 2.0,
+        "monthly_collateral_fee": 100000.0,
+        "use_sl_tp": true,
+        "exit_mode": "session",
+        "signal": {
+          "min_confirmations": 2,
+          "rsi_period": 14,
+          "rsi_lower": 30,
+          "rsi_mid": 50,
+          "rsi_upper": 70,
+          "macd_fast": 12,
+          "macd_slow": 26,
+          "macd_signal": 9,
+          "sma_fast": 20,
+          "sma_slow": 50,
+          "ichimoku_tenkan": 9,
+          "ichimoku_kijun": 26,
+          "ichimoku_senkou_b": 52,
+          "ichimoku_displacement": 26,
+          "atr_period": 14
+        },
+        "risk": {
+          "sl_atr_mult": 2.0,
+          "tp_atr_mult": 4.0,
+          "risk_pct": 1.5,
+          "contract_cap": 1,
+          "broker_margin": 0.2,
+          "margin_allocation": 0.65
+        }
+      },
+      "metrics": {
+        "total_return_pct": -7.893551249999997,
+        "annualized_return_pct": -38.94232990625432,
+        "win_rate_pct": 0.0,
+        "max_drawdown_pct": -9.050067388808468,
+        "sharpe_ratio": -3.0704628390148203,
+        "profit_factor": 0.0,
+        "total_trades": 1,
+        "net_pnl_vnd": -15787102.5,
+        "final_equity_vnd": 184212897.5,
+        "gross_pnl_vnd": -15500000.0,
+        "total_cost_vnd": 287102.5,
+        "avg_net_trade_vnd": -15787102.5,
+        "long_trades": 1,
+        "short_trades": 0,
+        "exit_reasons": {
+          "end_of_period": 1
+        },
+        "exposure_pct": 99.94462901439645,
+        "trading_days": 42,
+        "decision_bars": 1806,
+        "signals_generated": 1,
+        "signals_blocked_in_position": 0,
+        "rejected_by_margin_or_risk": 0,
+        "period_start": "2026-10-01 09:20:00",
+        "period_end": "2026-11-30 14:30:00"
+      },
+      "equity_curve": [
+        {
+          "time": "2026-10-01T09:25:00",
+          "equity": 199790000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -0.10499999999999954
+        },
+        {
+          "time": "2026-10-07T10:10:00",
+          "equity": 198040000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -1.1431138621274872
+        },
+        {
+          "time": "2026-10-13T10:55:00",
+          "equity": 195280000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -2.520840612988573
+        },
+        {
+          "time": "2026-10-19T13:15:00",
+          "equity": 194700000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -2.810362901213004
+        },
+        {
+          "time": "2026-10-23T14:00:00",
+          "equity": 199090000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -0.618978685169469
+        },
+        {
+          "time": "2026-10-30T09:35:00",
+          "equity": 195490000.0,
+          "realized_equity": 199900000.0,
+          "position": 1,
+          "drawdown_pct": -2.416013577596965
+        },
+        {
+          "time": "2026-11-05T10:20:00",
+          "equity": 196100000.0,
+          "realized_equity": 199800000.0,
+          "position": 1,
+          "drawdown_pct": -2.111515998602309
+        },
+        {
+          "time": "2026-11-11T11:05:00",
+          "equity": 193760000.0,
+          "realized_equity": 199800000.0,
+          "position": 1,
+          "drawdown_pct": -3.2795886786801787
+        },
+        {
+          "time": "2026-11-17T13:25:00",
+          "equity": 192520000.0,
+          "realized_equity": 199800000.0,
+          "position": 1,
+          "drawdown_pct": -3.8985673638496476
+        },
+        {
+          "time": "2026-11-23T14:10:00",
+          "equity": 187850000.0,
+          "realized_equity": 199800000.0,
+          "position": 1,
+          "drawdown_pct": -6.229720960415319
+        },
+        {
+          "time": "2026-11-30T14:30:00",
+          "equity": 184212897.5,
+          "realized_equity": 184212897.5,
+          "position": 0,
+          "drawdown_pct": -8.045276543702895
+        }
+      ]
+    }
+  }
+}

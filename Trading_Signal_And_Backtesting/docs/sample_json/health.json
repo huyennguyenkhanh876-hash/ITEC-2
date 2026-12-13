@@ -1,0 +1,7 @@
+{
+  "status": "ok",
+  "data_from": "2026-09-03 09:20:00",
+  "data_to": "2026-12-04 14:30:00",
+  "decision_bars": 2838,
+  "signals_db": "trading_signals.db"
+}
