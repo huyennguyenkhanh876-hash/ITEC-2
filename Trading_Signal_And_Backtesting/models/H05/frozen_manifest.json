@@ -1,0 +1,52 @@
+{
+  "signature": "1074e41915e34eed2ca2d8be1d1f02bcffe8409eecf7e33cfd71f29ac30373de",
+  "locked_utc": "2026-12-13T12:37:55.945519+00:00",
+  "locked_vietnam": "2026-12-13 19:37:55.942288",
+  "test_start": "2026-12-21 00:00:00",
+  "test_end_exclusive": "2027-03-21 00:00:00",
+  "registration_sha256": "d15467518d48028cd0c0fa34ec0e6e77236a1cd378df1f268faac5b13365f746",
+  "development_sha256": {
+    "/content/drive/MyDrive/CafeF_Project/VN30_5m_DNSE_2020-05-11_2026-12-05 (1).csv": "82dbc5a304107a47e6d2f5dcf8bc0a37b7e252c5be578c2d082c96a95ccb863f",
+    "/content/drive/MyDrive/CafeF_Project/VN30F1M_5m_DNSE_2018-08-13_2026-12-05 (1).csv": "e521660ceda7ecc6057510afd538dceb5d759b93d8c10b3162908ad54adf4933",
+    "/content/drive/MyDrive/CafeF_Project/cafef_news_finta_master.csv": "400e4c4fb2fb2d20458080561de547a226b6be2ff5c85b562e1d3ea6df335a10"
+  },
+  "engine_sha256": "ab0dc90bb712f21411609cefd91a9c59108ab54d430fde0ff4882c9a58bb4e11",
+  "locks": {
+    "H05": {
+      "lock_sha256": "b28f1cd9d86e5c3eae90c9999197a1e8abd044078834c8ce907785f5adb4474b",
+      "status": "PASS_VAL",
+      "bundle_sha256": "a1750668cbf2b6209e3547848ebca26437e04ddcd2e7b794b5e8a5910ce74c97",
+      "audit_sha256": {
+        "rf_stability_rank.csv": "75f63e23df071d2727fb24629ab2757c038eec7c1f3839a1c504d70d01552d14",
+        "rf_fold_importance.csv": "21d92d44981631b9189862b083196eaf091a49ded72fed34eca88f28cbd0d1ef",
+        "feature_profiles.csv": "34fda61d14618be4a5a65b27c8a56c8eda5a7a07f537b4c32ed68fe88ede6aca",
+        "model_candidates.csv": "431910e08bb9befd4097d64985afa22059a82b0cc3a1b31379cd5f0019aa4e9c",
+        "strategy_tune_grid.csv": "e8e10c872e58308c8a09d9e4555e9bbd3d67a7bbf9dae26fb4028c7294b12609",
+        "tune_shortlist_before_select.json": "045d20c4a9f5820ee4531151e6e5bc8cab91e99eb5bc034b800a5dc051f4cffd",
+        "validation_shortlist.json": "56ad66a67d949053f5dd78b139e560ec9654f167eef96c9fb72bb4284ee92b90",
+        "validation_candidates.csv": "87a05f6df6f31b9785079911d1dbf358322abbd1f51dcfda786bbc228039316a"
+      }
+    },
+    "H30": {
+      "lock_sha256": "d27364c2ea83c4de260f8c50e5382e21a1797cbf7096b2de60b88fa3c0678dfa",
+      "status": "PASS_VAL",
+      "bundle_sha256": "b5a8f9796367feea84c5d21f83fe92832fd08ce9747465613c3a22f6a0b63603",
+      "audit_sha256": {
+        "rf_stability_rank.csv": "d99cee3c32c9b41dce293540007becba5b88ba3a164793b10d5535e2ec55f3d6",
+        "rf_fold_importance.csv": "635dbb78501618bf8bb3e08eb0527f6df00f953a713d9438466b0339fa5d1c35",
+        "feature_profiles.csv": "841583d21fb746a1301abc5fe72fa80024feff14ff0f465184cccca44b791499",
+        "model_candidates.csv": "4d164201b641f2e486ef09639bdf2d51c553f2c9a2b8e8cd918f547a0a5e4fed",
+        "strategy_tune_grid.csv": "93827f943fab83d6f591435bdba7904fb4c40f7131d7b3936b5b37a9cc11a3e7",
+        "tune_shortlist_before_select.json": "31e10870815fe0ef3bf706f834e5b10dc9ff26eed88f72b71315bee430f6b0a2",
+        "validation_shortlist.json": "759d375e968ebfbdb3b99453df704682ce51aabb08176cc1c3a53800fed87755",
+        "validation_candidates.csv": "435ab01d67c08352fa2d61c17e936352d93429c399f04cbbf22091cda7aa3b2c"
+      }
+    }
+  },
+  "news_revisions": [
+    "",
+    "719fab0ddb06be6bd915837ca0b699a98c91f437"
+  ],
+  "validation_winners_sha256": "f190cabf4de8f6e72fa200b852cd31cab7a93ed1934bc3baf2a33df99a9beb85",
+  "note": "No Test file was opened during development. Forward interval is in the future relative to the freeze."
+}

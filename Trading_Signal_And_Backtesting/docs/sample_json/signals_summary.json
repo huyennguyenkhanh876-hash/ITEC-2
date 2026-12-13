@@ -1,0 +1,26 @@
+{
+  "first": "2026-09-03T09:20:00",
+  "last": "2026-12-04T14:25:00",
+  "counts": [
+    {
+      "signal": "HOLD",
+      "ai_raw_signal": "BUY",
+      "n": 7
+    },
+    {
+      "signal": "HOLD",
+      "ai_raw_signal": "HOLD",
+      "n": 2816
+    },
+    {
+      "signal": "HOLD",
+      "ai_raw_signal": "SELL",
+      "n": 3
+    },
+    {
+      "signal": "SELL",
+      "ai_raw_signal": "SELL",
+      "n": 12
+    }
+  ]
+}

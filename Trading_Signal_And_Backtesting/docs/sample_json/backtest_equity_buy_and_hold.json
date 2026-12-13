@@ -1,0 +1,118 @@
+{
+  "strategy": "buy_and_hold",
+  "count": 16,
+  "equity_curve": [
+    {
+      "time": "2026-09-03T09:25:00",
+      "equity": 100020000.0,
+      "realized_equity": 99900000.0,
+      "position": 1,
+      "drawdown_pct": 0.0
+    },
+    {
+      "time": "2026-09-09T10:55:00",
+      "equity": 100460000.0,
+      "realized_equity": 99900000.0,
+      "position": 1,
+      "drawdown_pct": -1.6448012531819045
+    },
+    {
+      "time": "2026-09-15T14:00:00",
+      "equity": 97600000.0,
+      "realized_equity": 99900000.0,
+      "position": 1,
+      "drawdown_pct": -4.4448795770511085
+    },
+    {
+      "time": "2026-09-22T10:20:00",
+      "equity": 99210000.0,
+      "realized_equity": 99900000.0,
+      "position": 1,
+      "drawdown_pct": -3.5016049022468576
+    },
+    {
+      "time": "2026-09-28T13:25:00",
+      "equity": 94950000.0,
+      "realized_equity": 99900000.0,
+      "position": 1,
+      "drawdown_pct": -7.645170703238979
+    },
+    {
+      "time": "2026-10-05T09:45:00",
+      "equity": 92410000.0,
+      "realized_equity": 99800000.0,
+      "position": 1,
+      "drawdown_pct": -10.115747495379823
+    },
+    {
+      "time": "2026-10-09T11:15:00",
+      "equity": 90570000.0,
+      "realized_equity": 99800000.0,
+      "position": 1,
+      "drawdown_pct": -11.905456667639335
+    },
+    {
+      "time": "2026-10-15T14:20:00",
+      "equity": 87150000.0,
+      "realized_equity": 99800000.0,
+      "position": 1,
+      "drawdown_pct": -15.231981324773859
+    },
+    {
+      "time": "2026-10-22T10:40:00",
+      "equity": 92380000.0,
+      "realized_equity": 99800000.0,
+      "position": 1,
+      "drawdown_pct": -10.144927536231885
+    },
+    {
+      "time": "2026-10-28T13:45:00",
+      "equity": 91560000.0,
+      "realized_equity": 99800000.0,
+      "position": 1,
+      "drawdown_pct": -10.942515319521451
+    },
+    {
+      "time": "2026-11-04T10:05:00",
+      "equity": 85440000.0,
+      "realized_equity": 99700000.0,
+      "position": 1,
+      "drawdown_pct": -16.89524365334112
+    },
+    {
+      "time": "2026-11-10T13:10:00",
+      "equity": 88790000.0,
+      "realized_equity": 99700000.0,
+      "position": 1,
+      "drawdown_pct": -13.636805758194726
+    },
+    {
+      "time": "2026-11-17T09:30:00",
+      "equity": 86160000.0,
+      "realized_equity": 99700000.0,
+      "position": 1,
+      "drawdown_pct": -16.194922672891742
+    },
+    {
+      "time": "2026-11-23T11:00:00",
+      "equity": 79560000.0,
+      "realized_equity": 99700000.0,
+      "position": 1,
+      "drawdown_pct": -22.614531660344326
+    },
+    {
+      "time": "2026-11-30T14:05:00",
+      "equity": 78320000.0,
+      "realized_equity": 99700000.0,
+      "position": 1,
+      "drawdown_pct": -23.820640015562688
+    },
+    {
+      "time": "2026-12-04T14:30:00",
+      "equity": 79452287.2,
+      "realized_equity": 79452287.2,
+      "position": 0,
+      "drawdown_pct": -22.719300457153967
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "strategies": [
+    "ai_bilstm",
+    "buy_and_hold"
+  ],
+  "start": "2026-10-01",
+  "end": "2026-11-30",
+  "initial_capital": 200000000,
+  "slippage_ticks": 2,
+  "include_trades": false,
+  "max_equity_points": 10,
+  "signal": {
+    "min_confirmations": 2
+  },
+  "risk": {
+    "sl_atr_mult": 2,
+    "tp_atr_mult": 4,
+    "risk_pct": 1.5
+  }
+}

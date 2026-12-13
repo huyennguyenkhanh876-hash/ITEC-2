@@ -1,0 +1,121 @@
+{
+  "config": {
+    "start": null,
+    "end": null,
+    "initial_capital": 100000000.0,
+    "fee_per_side": 7975.0,
+    "pit_rate": 0.001,
+    "slippage_ticks": 1.0,
+    "monthly_collateral_fee": 100000.0,
+    "use_sl_tp": true,
+    "exit_mode": "session",
+    "signal": {
+      "min_confirmations": 3,
+      "rsi_period": 14,
+      "rsi_lower": 30.0,
+      "rsi_mid": 50.0,
+      "rsi_upper": 70.0,
+      "macd_fast": 12,
+      "macd_slow": 26,
+      "macd_signal": 9,
+      "sma_fast": 20,
+      "sma_slow": 50,
+      "ichimoku_tenkan": 9,
+      "ichimoku_kijun": 26,
+      "ichimoku_senkou_b": 52,
+      "ichimoku_displacement": 26,
+      "atr_period": 14
+    },
+    "risk": {
+      "sl_atr_mult": 1.5,
+      "tp_atr_mult": 3.0,
+      "risk_pct": 1.0,
+      "contract_cap": 1,
+      "broker_margin": 0.2,
+      "margin_allocation": 0.65
+    }
+  },
+  "required_strategies": [
+    "ai_bilstm",
+    "moving_average",
+    "rsi",
+    "buy_and_hold"
+  ],
+  "strategies": [
+    {
+      "strategy": "ai_bilstm",
+      "name": "AI-based (BiLSTM H05 + xác nhận 4 chỉ báo)",
+      "total_return_pct": 0.86845485,
+      "annualized_return_pct": 3.3567104244279555,
+      "win_rate_pct": 75.0,
+      "max_drawdown_pct": -1.0842316879605685,
+      "sharpe_ratio": 1.0227110098058287,
+      "profit_factor": 1.5186387619529758,
+      "total_trades": 8,
+      "net_pnl_vnd": 868454.8500000001,
+      "final_equity_vnd": 100868454.85,
+      "total_cost_vnd": 841545.1499999999,
+      "exposure_pct": 0.9513742071881607
+    },
+    {
+      "strategy": "moving_average",
+      "name": "Moving Average (SMA20 cắt SMA50)",
+      "total_return_pct": -1.1097504500000022,
+      "annualized_return_pct": -4.171414408793295,
+      "win_rate_pct": 40.816326530612244,
+      "max_drawdown_pct": -6.957759017269138,
+      "sharpe_ratio": -0.35798865069574115,
+      "profit_factor": 0.9325947795368829,
+      "total_trades": 49,
+      "net_pnl_vnd": -1109750.4499999997,
+      "final_equity_vnd": 98890249.55,
+      "total_cost_vnd": 3719750.45,
+      "exposure_pct": 18.463706835799858
+    },
+    {
+      "strategy": "rsi",
+      "name": "RSI (dưới 30 mua, trên 70 bán)",
+      "total_return_pct": -20.141968,
+      "annualized_return_pct": -57.63232155048674,
+      "win_rate_pct": 29.292929292929294,
+      "max_drawdown_pct": -20.846063887222556,
+      "sharpe_ratio": -4.308079828526322,
+      "profit_factor": 0.5295094305326755,
+      "total_trades": 99,
+      "net_pnl_vnd": -20141967.999999996,
+      "final_equity_vnd": 79858032.0,
+      "total_cost_vnd": 7121968.000000001,
+      "exposure_pct": 42.28329809725159
+    },
+    {
+      "strategy": "buy_and_hold",
+      "name": "Buy & Hold (1 hợp đồng VN30F1M)",
+      "total_return_pct": -20.547712799999996,
+      "annualized_return_pct": -58.4483678823011,
+      "win_rate_pct": 0.0,
+      "max_drawdown_pct": -25.863242875206694,
+      "sharpe_ratio": -2.3404272295364987,
+      "profit_factor": 0.0,
+      "total_trades": 1,
+      "net_pnl_vnd": -20547712.8,
+      "final_equity_vnd": 79452287.2,
+      "total_cost_vnd": 467712.8,
+      "exposure_pct": 99.96476391825229
+    },
+    {
+      "strategy": "ai_bilstm_raw",
+      "name": "AI thô (BiLSTM H05, không xác nhận chỉ báo)",
+      "total_return_pct": -2.479994750000003,
+      "annualized_return_pct": -9.143118847580078,
+      "win_rate_pct": 47.05882352941176,
+      "max_drawdown_pct": -3.9566202706208475,
+      "sharpe_ratio": -1.5902801638211346,
+      "profit_factor": 0.6514404132435636,
+      "total_trades": 17,
+      "net_pnl_vnd": -2479994.7499999995,
+      "final_equity_vnd": 97520005.25,
+      "total_cost_vnd": 1449994.7499999998,
+      "exposure_pct": 3.9112050739957716
+    }
+  ]
+}

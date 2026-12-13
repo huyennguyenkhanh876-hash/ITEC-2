@@ -1,0 +1,36 @@
+{
+  "description": "Tái lập kết quả Val_Select H05 BiLSTM của module Forecast",
+  "all_match": true,
+  "metrics": {
+    "net_pnl_vnd": {
+      "this_engine": 1461233.8499999999,
+      "forecast_module": 1461233.85,
+      "match": true
+    },
+    "total_trades": {
+      "this_engine": 22,
+      "forecast_module": 22,
+      "match": true
+    },
+    "win_rate": {
+      "this_engine": 0.5909090909090909,
+      "forecast_module": 0.5909090909090909,
+      "match": true
+    },
+    "profit_factor": {
+      "this_engine": 1.6502075748050673,
+      "forecast_module": 1.6502075748050706,
+      "match": true
+    },
+    "daily_sharpe": {
+      "this_engine": 2.295532930885115,
+      "forecast_module": 2.295532930885139,
+      "match": true
+    },
+    "max_dd_pct": {
+      "this_engine": -1.0066263515579932,
+      "forecast_module": -1.0066263515580043,
+      "match": true
+    }
+  }
+}

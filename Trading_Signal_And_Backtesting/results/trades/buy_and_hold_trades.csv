@@ -1,0 +1,2 @@
+﻿trade_id,side,contracts,entry_time,exit_time,entry_price,exit_price,entry_fill,exit_fill,stop_loss,take_profit,atr_at_entry,bars_held,exit_reason,gross_pnl,service_fees,pit_tax,slippage_cost,collateral_fee,total_cost,net_pnl,equity_after
+1,BUY,1,2026-09-03 09:20:00,2026-12-04 14:30:00,1968.8,1768.0,1968.9,1767.9,,,4.1877,2838,end_of_period,-20080000.0,15950.0,31762.8,20000.0,400000.0,467712.8,-20547712.8,79452287.2

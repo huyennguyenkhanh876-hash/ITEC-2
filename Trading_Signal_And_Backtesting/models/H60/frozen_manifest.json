@@ -1,0 +1,71 @@
+{
+  "version": "V11_historical_holdout",
+  "signature": "8f0f61aa5f4189a12277093028d314f07c493ba7c31895f237879ce5f2014352",
+  "locked_utc": "2026-12-13T08:35:32.263116+00:00",
+  "locked_vietnam": "2026-12-13 15:35:32.261117",
+  "test_start": "2026-09-01 00:00:00",
+  "test_end_exclusive": "2026-12-06 00:00:00",
+  "registration_sha256": "7a9381297d7cec1754695546aeff97a40adc9a65c68d7a76241e8a55b2525da3",
+  "development_sha256": {
+    "/content/drive/MyDrive/We, I-tech/VN30_V11_Historical_Holdout/Snapshot_20260901_Holdout/development/spot.csv": "7e22c496558acbe09ed48074e0f091e9667d84c6fa8808c77e143a0dfa0276da",
+    "/content/drive/MyDrive/We, I-tech/VN30_V11_Historical_Holdout/Snapshot_20260901_Holdout/development/futures.csv": "f3ded0534c7709fbd619066436bd4d03bb5b0ab9b984312fd2a5c07e0f8b4d02",
+    "/content/drive/MyDrive/We, I-tech/VN30_V11_Historical_Holdout/Snapshot_20260901_Holdout/development/news.csv": "22ad8d20157cfbaf90fb3fee9f04e9bf8fa9fd32a84cb7dcee86ea86527a9719"
+  },
+  "engine_sha256": "1e842f979caaba05c9054798c6615bada11b601f973dfed4d2a272171f87e362",
+  "locks": {
+    "H05": {
+      "lock_sha256": "f8c127a3cff5652bb7fb56c3a50b3802b4ed57a41d4a4b1d220ee6b1c57a39b5",
+      "status": "PASS_VAL",
+      "bundle_sha256": "9788f5d2baa33aa621aa95eb37f3e3d5cdc2175b6038609a6fc9b9938efacb97",
+      "audit_sha256": {
+        "rf_stability_rank.csv": "14c79dbde515c270bf53d5ab42f06fd2c9ba99c056ee6ed6a94b433c3c042c6a",
+        "rf_fold_importance.csv": "4ad5c8283b7b6d7f8a7aa0c37b63418469e2e15d66a48e6e16567d8e6ce20fa3",
+        "feature_profiles.csv": "7e6b32bd689499fe7f405d6c15349d68bb248d2304420c5a0a4c4224f7379f7e",
+        "model_candidates.csv": "5949b72c14d65e698bc5b7270501c857af7a50c84e58748bddf3a8e7678fd09a",
+        "strategy_tune_grid.csv": "5cd8176eebee67f10f6efc9b57956bafc1f849069780149b31e784d14359f7fe",
+        "tune_shortlist_before_select.json": "982419f9ff03326d9074a9867702ad174dd8245cdbc4fc9d030a5d80ef44e7c7",
+        "validation_shortlist.json": "06fcc276b444fe1170e05d3e18f56e49e3b4770c8bcfb9f92bd089af67b4ca49",
+        "validation_candidates.csv": "6b0408b75237315737edd04956c565f5521fc0fb44874d26c240dd360bb59e98"
+      }
+    },
+    "H30": {
+      "lock_sha256": "352869be37d74dc8d90250a8594049f2a0feb9f1c34b7572acb685cd7fe92355",
+      "status": "PASS_VAL",
+      "bundle_sha256": "c982241e802c96aff1934fd7383aeda27cc9aabea9bd3ce8afdc48f751bba9be",
+      "audit_sha256": {
+        "rf_stability_rank.csv": "20193b35d1b133af204afdbc026b7921ad29cc44da9ab533174f88c04e1d3fb1",
+        "rf_fold_importance.csv": "fd4b0deac0bcc76148febabe71b959fb81544c1bc87cc89e25c5615debf1013e",
+        "feature_profiles.csv": "2153d09d2668d13cf6c55abdcadb60d73dfe33ad48b52fe58b0854f9f0bc65a5",
+        "model_candidates.csv": "61e1ffe60dc83d0d4b3d60f48038d72d211a3a5efd9a5e4e44385def0afa80b5",
+        "strategy_tune_grid.csv": "113d5c274fe33bce50c339348cacfd0226b06cbccade5d9dc7df45a558d45a0b",
+        "tune_shortlist_before_select.json": "2011f658a391439050f917cc4a27788c9327f1ab3fce13b23eebbcae8279d744",
+        "validation_shortlist.json": "692bd2c4b6f0d411f2f27680452418e49daa42313ee8e628bf514dfbcc455623",
+        "validation_candidates.csv": "4e001401d2ce5ce66549796d4e044ed58c4263cf22bdb790fb9fc76df34f7f5c"
+      }
+    },
+    "H60": {
+      "lock_sha256": "31aca0ae3e6f991325967d2b006ae8ca9f8bd35e92da7643701d848eff588d60",
+      "status": "PASS_VAL",
+      "bundle_sha256": "41af818821a9ff9737bc765816a2bdf3b02ed230a680019d8a8631ebe3182642",
+      "audit_sha256": {
+        "rf_stability_rank.csv": "c3062cf3968cf3033ace9ea539e00d3be6a23577ebeedb317e7a1f026458d3e1",
+        "rf_fold_importance.csv": "74281cca654acd6cb44b5908dee2daa46bf193949e5b8e600405ba7c911c5f2a",
+        "feature_profiles.csv": "7606d3b55b6cf791b4d6c4a2b6fd423930619df26bd514ea7bb91bddec7ac4b1",
+        "model_candidates.csv": "4a575b8ab3cdeff46de79b8b693dda12d3ecc3ed0471a4c5111656cf93c69e81",
+        "strategy_tune_grid.csv": "48933531fd6472d36349259dc484243dfecfe45e712f1c5889e4d6479ba0641e",
+        "tune_shortlist_before_select.json": "b5fdd9b4bd1bf6d0649f1e2736075832ec1a72a4df42310dfac3e161d5ddd501",
+        "validation_shortlist.json": "713014c63b9f361ff1ffd4c2b340a8a0765a57cd702e571661c47c57fc7b2f0e",
+        "validation_candidates.csv": "a71ea8f7f50e89aca0a0ddccd8308ac31df9a4ee98ecfbfa22c5253bc1b021c1"
+      }
+    }
+  },
+  "partition_manifest_sha256": "7e9bb6af855f82bff292c3c9517b5a78d7902f0df96af00d0befb832359697c8",
+  "sealed_manifest_sha256": "5426e9c72a8ac44186d50479965de6ef9e1721992ef6885288a12e81b7d1d586",
+  "news_revisions": [
+    "",
+    "719fab0ddb06be6bd915837ca0b699a98c91f437"
+  ],
+  "validation_winners_sha256": "da885694745756d6017c516a05b6c507984618226ae5671f921b55560b7ae583",
+  "historical_data_previously_seen": true,
+  "note": "V11 development only used mechanically separated pre-Sep data. Historical holdout was previously observed in older project versions; not a globally unseen independent Test."
+}

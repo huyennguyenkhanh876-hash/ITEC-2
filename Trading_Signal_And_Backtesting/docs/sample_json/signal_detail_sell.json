@@ -1,0 +1,71 @@
+{
+  "id": 2581,
+  "decision_time": "2026-11-27T09:20:00",
+  "anchor_time": "2026-11-27T09:15:00",
+  "horizon": "H05",
+  "model": "BiLSTM",
+  "signal": "SELL",
+  "ai_raw_signal": "SELL",
+  "confirmations": 4,
+  "min_confirmations": 3,
+  "indicator_checks": [
+    {
+      "indicator": "RSI",
+      "passed": true,
+      "detail": "RSI(14) = 46,5, cần trong (30; 50) cho xu hướng giảm chưa quá bán"
+    },
+    {
+      "indicator": "MACD",
+      "passed": true,
+      "detail": "MACD -5,26 < đường tín hiệu -4,89"
+    },
+    {
+      "indicator": "MA",
+      "passed": true,
+      "detail": "SMA20 1.747,00 < SMA50 1.757,73"
+    },
+    {
+      "indicator": "Ichimoku",
+      "passed": true,
+      "detail": "giá 1.746,41 dưới mây (1.767,73 – 1.777,13)"
+    }
+  ],
+  "ai": {
+    "expected_points": -1.122070475632572,
+    "buy_hurdle": 0.7424980000000001,
+    "sell_hurdle": 0.7424980000000001,
+    "spot_log_return": -0.0009706640848889,
+    "futures_log_return": -0.0006447425112128,
+    "spot_forecast": 1744.7156449933186,
+    "futures_forecast": 1739.8778650708964
+  },
+  "indicators": {
+    "spot_close": 1746.41,
+    "rsi": 46.5054681551635,
+    "macd": -5.26011111680441,
+    "macd_signal": -4.88829589861573,
+    "sma_fast": 1746.9975,
+    "sma_slow": 1757.7279999999998,
+    "cloud_top": 1777.135,
+    "cloud_bottom": 1767.7325,
+    "atr": 5.095402479902827
+  },
+  "futures_reference_close": 1740.9,
+  "risk": {
+    "entry_price": 1740.9,
+    "stop_loss": 1748.5,
+    "take_profit": 1725.6,
+    "atr": 5.0954,
+    "sl_distance_points": 7.6431,
+    "tp_distance_points": 15.2862,
+    "risk_reward": 2.0,
+    "contracts": 1,
+    "contracts_by_risk": 1,
+    "contracts_by_margin": 1,
+    "sizing_limited_by": "risk",
+    "risk_vnd": 764310.0,
+    "risk_pct_of_capital": 0.7643,
+    "margin_vnd": 34885547.0
+  },
+  "explanation": "SELL: BiLSTM H05 dự báo VN30F1M giảm 1,12 điểm sau 5 phút (ngưỡng chi phí mua 0,74, bán 0,74 điểm), VN30 dự báo giảm 9,71 bps. Xác nhận 4/4 chỉ báo (cần 3): RSI đạt (RSI(14) = 46,5, cần trong (30; 50) cho xu hướng giảm chưa quá bán); MACD đạt (MACD -5,26 < đường tín hiệu -4,89); MA đạt (SMA20 1.747,00 < SMA50 1.757,73); Ichimoku đạt (giá 1.746,41 dưới mây (1.767,73 – 1.777,13)). Entry dự kiến 1.740,9; SL 1.748,5 (7,64 điểm = 1,5×ATR 5,10); TP 1.725,6; R/R 1:2,0; 1 hợp đồng, rủi ro 764.310 đ (0,76% vốn)."
+}
