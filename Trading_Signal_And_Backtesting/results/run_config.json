@@ -8,6 +8,8 @@
   "monthly_collateral_fee": 100000.0,
   "use_sl_tp": true,
   "exit_mode": "session",
+  "cooldown_bars_after_sl": 2,
+  "sl_tp_check": "high_low",
   "signal": {
     "min_confirmations": 3,
     "rsi_period": 14,
@@ -23,7 +25,8 @@
     "ichimoku_kijun": 26,
     "ichimoku_senkou_b": 52,
     "ichimoku_displacement": 26,
-    "atr_period": 14
+    "atr_period": 14,
+    "last_entry_time": "14:15"
   },
   "risk": {
     "sl_atr_mult": 1.5,

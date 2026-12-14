@@ -15,12 +15,12 @@
     {
       "signal": "HOLD",
       "ai_raw_signal": "SELL",
-      "n": 3
+      "n": 4
     },
     {
       "signal": "SELL",
       "ai_raw_signal": "SELL",
-      "n": 12
+      "n": 11
     }
   ]
 }

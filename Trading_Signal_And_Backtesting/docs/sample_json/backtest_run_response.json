@@ -9,6 +9,8 @@
     "monthly_collateral_fee": 100000.0,
     "use_sl_tp": true,
     "exit_mode": "session",
+    "cooldown_bars_after_sl": 2,
+    "sl_tp_check": "high_low",
     "signal": {
       "min_confirmations": 2,
       "rsi_period": 14,
@@ -24,7 +26,8 @@
       "ichimoku_kijun": 26,
       "ichimoku_senkou_b": 52,
       "ichimoku_displacement": 26,
-      "atr_period": 14
+      "atr_period": 14,
+      "last_entry_time": "14:15"
     },
     "risk": {
       "sl_atr_mult": 2.0,
@@ -39,17 +42,17 @@
     {
       "strategy": "ai_bilstm",
       "name": "AI-based (BiLSTM H05 + xác nhận 4 chỉ báo)",
-      "total_return_pct": -0.6941575000000033,
-      "annualized_return_pct": -4.093332297697206,
-      "win_rate_pct": 42.857142857142854,
-      "max_drawdown_pct": -1.28898211484193,
-      "sharpe_ratio": -1.5563068291953066,
-      "profit_factor": 0.5071326801139807,
-      "total_trades": 7,
-      "net_pnl_vnd": -1388314.9999999998,
-      "final_equity_vnd": 198611685.0,
-      "total_cost_vnd": 808315.0000000001,
-      "exposure_pct": 2.1594684385382057
+      "total_return_pct": -0.5120409749999943,
+      "annualized_return_pct": -3.033185426885321,
+      "win_rate_pct": 60.0,
+      "max_drawdown_pct": -1.0381452908145627,
+      "sharpe_ratio": -1.2408448660486828,
+      "profit_factor": 0.5533032154098756,
+      "total_trades": 5,
+      "net_pnl_vnd": -1024081.95,
+      "final_equity_vnd": 198975918.05,
+      "total_cost_vnd": 634081.95,
+      "exposure_pct": 2.104097452934662
     },
     {
       "strategy": "buy_and_hold",
@@ -81,6 +84,8 @@
         "monthly_collateral_fee": 100000.0,
         "use_sl_tp": true,
         "exit_mode": "session",
+        "cooldown_bars_after_sl": 2,
+        "sl_tp_check": "high_low",
         "signal": {
           "min_confirmations": 2,
           "rsi_period": 14,
@@ -96,7 +101,8 @@
           "ichimoku_kijun": 26,
           "ichimoku_senkou_b": 52,
           "ichimoku_displacement": 26,
-          "atr_period": 14
+          "atr_period": 14,
+          "last_entry_time": "14:15"
         },
         "risk": {
           "sl_atr_mult": 2.0,
@@ -108,30 +114,32 @@
         }
       },
       "metrics": {
-        "total_return_pct": -0.6941575000000033,
-        "annualized_return_pct": -4.093332297697206,
-        "win_rate_pct": 42.857142857142854,
-        "max_drawdown_pct": -1.28898211484193,
-        "sharpe_ratio": -1.5563068291953066,
-        "profit_factor": 0.5071326801139807,
-        "total_trades": 7,
-        "net_pnl_vnd": -1388314.9999999998,
-        "final_equity_vnd": 198611685.0,
-        "gross_pnl_vnd": -580000.0,
-        "total_cost_vnd": 808315.0000000001,
-        "avg_net_trade_vnd": -198330.71428571426,
+        "total_return_pct": -0.5120409749999943,
+        "annualized_return_pct": -3.033185426885321,
+        "win_rate_pct": 60.0,
+        "max_drawdown_pct": -1.0381452908145627,
+        "sharpe_ratio": -1.2408448660486828,
+        "profit_factor": 0.5533032154098756,
+        "total_trades": 5,
+        "net_pnl_vnd": -1024081.95,
+        "final_equity_vnd": 198975918.05,
+        "gross_pnl_vnd": -390000.0,
+        "total_cost_vnd": 634081.95,
+        "avg_net_trade_vnd": -204816.38999999998,
         "long_trades": 0,
-        "short_trades": 7,
+        "short_trades": 5,
         "exit_reasons": {
-          "session_end": 4,
+          "session_end": 2,
           "stop_loss": 2,
           "take_profit": 1
         },
-        "exposure_pct": 2.1594684385382057,
+        "exposure_pct": 2.104097452934662,
         "trading_days": 42,
         "decision_bars": 1806,
-        "signals_generated": 9,
+        "signals_generated": 7,
         "signals_blocked_in_position": 2,
+        "signals_blocked_after_cutoff": 0,
+        "signals_blocked_cooldown": 0,
         "rejected_by_margin_or_risk": 0,
         "period_start": "2026-10-01 09:20:00",
         "period_end": "2026-11-30 14:30:00"
@@ -188,31 +196,31 @@
         },
         {
           "time": "2026-11-11T11:05:00",
-          "equity": 198441233.85,
-          "realized_equity": 198441233.85,
+          "equity": 198938157.0,
+          "realized_equity": 198938157.0,
           "position": 0,
-          "drawdown_pct": -1.2853398829104856
+          "drawdown_pct": -1.0381452908145627
         },
         {
           "time": "2026-11-17T13:25:00",
-          "equity": 198433912.05,
-          "realized_equity": 198433912.05,
+          "equity": 198938157.0,
+          "realized_equity": 198938157.0,
           "position": 0,
-          "drawdown_pct": -1.28898211484193
+          "drawdown_pct": -1.0381452908145627
         },
         {
           "time": "2026-11-23T14:10:00",
-          "equity": 199737320.4,
-          "realized_equity": 199737320.4,
+          "equity": 200081551.75,
+          "realized_equity": 200081551.75,
           "position": 0,
-          "drawdown_pct": -0.6406011822718272
+          "drawdown_pct": -0.469363178669302
         },
         {
           "time": "2026-11-30T14:30:00",
-          "equity": 198611685.0,
-          "realized_equity": 198611685.0,
+          "equity": 198975918.05,
+          "realized_equity": 198975918.05,
           "position": 0,
-          "drawdown_pct": -1.2005488996436942
+          "drawdown_pct": -1.019361043488054
         }
       ]
     },
@@ -229,6 +237,8 @@
         "monthly_collateral_fee": 100000.0,
         "use_sl_tp": true,
         "exit_mode": "session",
+        "cooldown_bars_after_sl": 2,
+        "sl_tp_check": "high_low",
         "signal": {
           "min_confirmations": 2,
           "rsi_period": 14,
@@ -244,7 +254,8 @@
           "ichimoku_kijun": 26,
           "ichimoku_senkou_b": 52,
           "ichimoku_displacement": 26,
-          "atr_period": 14
+          "atr_period": 14,
+          "last_entry_time": "14:15"
         },
         "risk": {
           "sl_atr_mult": 2.0,
@@ -278,6 +289,8 @@
         "decision_bars": 1806,
         "signals_generated": 1,
         "signals_blocked_in_position": 0,
+        "signals_blocked_after_cutoff": 0,
+        "signals_blocked_cooldown": 0,
         "rejected_by_margin_or_risk": 0,
         "period_start": "2026-10-01 09:20:00",
         "period_end": "2026-11-30 14:30:00"

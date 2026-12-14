@@ -68,7 +68,7 @@
 
 {\Large\bfseries\color{navy} Module 6: Trading Signal Support \& Backtesting\par}
 \vspace{2pt}
-{\small Phiên bản 1.0.0 \,|\, 14/12/2026 \,|\, Mã nguồn: \fn{github.com/huyennguyenkhanh876-hash/ITEC-2}, thư mục \fn{Trading_Signal_And_Backtesting/}\par}
+{\small Phiên bản 1.1.0 \,|\, 14/12/2026 \,|\, Mã nguồn: \fn{github.com/huyennguyenkhanh876-hash/ITEC-2}, thư mục \fn{Trading_Signal_And_Backtesting/}\par}
 \vspace{2pt}
 {\color{navy}\rule{\textwidth}{0.6pt}}
 
@@ -84,8 +84,8 @@ Module 6 chuyển dự báo của mô hình BiLSTM (Module 5 -- Forecast VN30) t
 \mathrm{TP}=E+d\cdot3\,\mathrm{ATR},\quad
 Q=\min\!\Big(\Big\lfloor\tfrac{1\%\cdot V}{1{,}5\,\mathrm{ATR}\cdot\num{100000}}\Big\rfloor,\ Q_{\text{ký quỹ}},\ 1\Big).
 \end{equation*}
-Lịch sử tín hiệu được lưu trong SQLite.
-\item \textbf{Backtesting Engine.} Mô phỏng khớp lệnh ở giá mở cửa nến kế tiếp; tính phí \num{7975} đ/chiều, thuế TNCN $0{,}1\%\times17\%$ giá trị hợp đồng, trượt giá 1 tick/chiều, ký quỹ 20\%; tự đóng lệnh khi chạm SL/TP hoặc hết phiên. Engine tính 7 chỉ số (Total Return, Annualized Return, Win Rate, Max Drawdown, Sharpe, Profit Factor, Total Trades), xuất Trade History, Equity Curve và so sánh 4 chiến lược: AI-based (BiLSTM), Moving Average, RSI, Buy \& Hold.
+Không mở lệnh mới sau 14:15. Lịch sử tín hiệu được lưu trong SQLite.
+\item \textbf{Backtesting Engine.} Mô phỏng khớp lệnh ở giá mở cửa nến kế tiếp; tính phí \num{7975} đ/chiều, thuế TNCN $0{,}1\%\times17\%$ giá trị hợp đồng, trượt giá 1 tick/chiều, ký quỹ 20\%; tự đóng lệnh khi giá chạm SL/TP trong nến (theo High/Low VN30F1M) hoặc hết phiên; chờ 2 nến sau khi chạm SL mới mở lệnh mới. Engine tính 7 chỉ số (Total Return, Annualized Return, Win Rate, Max Drawdown, Sharpe, Profit Factor, Total Trades), xuất Trade History, Equity Curve và so sánh 4 chiến lược: AI-based (BiLSTM), Moving Average, RSI, Buy \& Hold.
 \end{itemize}
 
 % =====================================================================
@@ -152,6 +152,9 @@ Tham số nằm trong \fn{configs/default_config.json}. File \fn{.env} quy đị
 \fn{signal.min_confirmations} & Số chỉ báo tối thiểu đồng thuận với AI & 3 \\
 \fn{signal.rsi_lower/mid/upper} & Ngưỡng RSI & 30 / 50 / 70 \\
 \fn{signal.sma_fast / sma_slow} & Chu kỳ đường trung bình & 20 / 50 \\
+\fn{signal.last_entry_time} & Không mở lệnh mới sau mốc này & 14:15 \\
+\fn{cooldown_bars_after_sl} & Số nến 5 phút chờ sau Stop Loss & 2 \\
+\fn{sl_tp_check} & Kích hoạt SL/TP theo High/Low hoặc giá đóng cửa & high\_low \\
 \fn{risk.sl_atr_mult / tp_atr_mult} & Bội số ATR(14) cho Stop Loss / Take Profit & 1,5 / 3,0 \\
 \fn{risk.risk_pct} & \% vốn chấp nhận rủi ro mỗi lệnh & 1,0 \\
 \fn{risk.contract_cap} & Số hợp đồng tối đa & 1 \\
@@ -176,6 +179,7 @@ Tham số nằm trong \fn{configs/default_config.json}. File \fn{.env} quy đị
 \textbf{File (CSV)} & \textbf{Nguồn} & \textbf{Trường bắt buộc (kiểu)} \\
 \midrule
 \fn{VN30_5m_DNSE_*.csv} \newline VN30 spot, nến 5 phút & DNSE & \fn{Date} (datetime), \fn{Open}, \fn{High}, \fn{Low}, \fn{Close}, \fn{Volume} (float); \num{75495} dòng, 11/05/2020 -- 04/12/2026 \\
+\fn{VN30F1M_5m_*_cleaned.csv} \newline VN30F1M, nến 5 phút & DNSE (đã làm sạch) & \fn{Bar_Start} (datetime), \fn{Open}, \fn{High}, \fn{Low}, \fn{Close} (float); High/Low dùng kích hoạt SL/TP trong nến \\
 \fn{H05_BiLSTM_ValSelect_signals.csv} \newline dự báo BiLSTM H05 & Module 5 & \fn{Anchor_Date}, \fn{Decision_Time}, \fn{Target_Date} (datetime); \fn{RawSignal} (int: $-1/0/1$); \fn{ExpectedPoints}, \fn{HurdleBuyPoints}, \fn{HurdleSellPoints}, \fn{Predicted_*_Log_Return} (float); \fn{F1M_Entry_Open}, \fn{F1M_Exit_Close} (float, giá VN30F1M dùng khớp lệnh); \num{2838} dòng, 03/09 -- 04/12/2026 \\
 \bottomrule
 \end{tabularx}
@@ -203,7 +207,7 @@ python main.py api                         # REST API: http://127.0.0.1:8000/doc
 from src.config import load_default_config
 from src.backtest_engine import run_backtest
 result = run_backtest("ai_bilstm", load_default_config())
-print(result.metrics["total_return_pct"], result.metrics["sharpe_ratio"])   # 0.8685 1.0227
+print(result.metrics["total_return_pct"], result.metrics["sharpe_ratio"])   # -0.2454 -0.2914
 \end{Verbatim}
 \end{code}
 
@@ -216,17 +220,17 @@ Kết quả chạy \fn{python main.py pipeline} với cấu hình mặc định 
 \toprule
 \textbf{Chiến lược} & \textbf{Total Ret.} & \textbf{Annual.} & \textbf{Win Rate} & \textbf{Max DD} & \textbf{Sharpe} & \textbf{PF} & \textbf{Trades} \\
 \midrule
-AI-based (BiLSTM + xác nhận) & \textbf{0,87\%} & \textbf{3,36\%} & \textbf{75,00\%} & $\mathbf{-1{,}08\%}$ & \textbf{1,02} & \textbf{1,52} & 8 \\
-Moving Average & $-1{,}11\%$ & $-4{,}17\%$ & 40,82\% & $-6{,}96\%$ & $-0{,}36$ & 0,93 & 49 \\
-RSI & $-20{,}14\%$ & $-57{,}63\%$ & 29,29\% & $-20{,}85\%$ & $-4{,}31$ & 0,53 & 99 \\
+AI-based (BiLSTM + xác nhận) & $\mathbf{-0{,}25\%}$ & $\mathbf{-0{,}93\%}$ & \textbf{50,00\%} & $\mathbf{-1{,}34\%}$ & $-0{,}29$ & 0,89 & 6 \\
+Moving Average & $-0{,}58\%$ & $-2{,}21\%$ & 40,43\% & $-6{,}13\%$ & $\mathbf{-0{,}19}$ & \textbf{0,96} & 47 \\
+RSI & $-17{,}81\%$ & $-52{,}71\%$ & 27,27\% & $-17{,}84\%$ & $-4{,}69$ & 0,51 & 88 \\
 Buy \& Hold & $-20{,}55\%$ & $-58{,}45\%$ & 0,00\% & $-25{,}86\%$ & $-2{,}34$ & 0,00 & 1 \\
 \midrule
-\textit{AI thô (không xác nhận)} & $-2{,}48\%$ & $-9{,}14\%$ & 47,06\% & $-3{,}96\%$ & $-1{,}59$ & 0,65 & 17 \\
+\textit{AI thô (không xác nhận)} & $-3{,}81\%$ & $-13{,}78\%$ & 30,77\% & $-3{,}83\%$ & $-2{,}92$ & 0,37 & 13 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Chiến lược AI là chiến lược duy nhất có lãi và có drawdown thấp nhất. Lớp xác nhận 4 chỉ báo nâng kết quả từ $-2{,}48\%$ (AI thô) lên $+0{,}87\%$. Trong kỳ, VN30F1M giảm khoảng 10\%, nên Buy \& Hold (1 hợp đồng, đòn bẩy khoảng 2 lần) lỗ 20,55\%.
+Sau khi kích hoạt SL/TP theo High/Low, thêm thời gian chờ sau SL và mốc 14:15, không chiến lược nào có lãi. Chiến lược AI có mức lỗ, win rate và drawdown tốt nhất, nhưng Sharpe và Profit Factor thấp hơn Moving Average. Lớp xác nhận 4 chỉ báo cải thiện kết quả từ $-3{,}81\%$ (AI thô) lên $-0{,}25\%$. Trong kỳ, VN30F1M giảm khoảng 10\%, nên Buy \& Hold (1 hợp đồng, đòn bẩy khoảng 2 lần) lỗ 20,55\%.
 
 % =====================================================================
 \section{Integration}
@@ -251,7 +255,7 @@ pytest tests/ -v              # 6 passed
 \item \fn{test_reproduces_forecast_module_h05}: chạy lại đúng luật của Module 5 phải ra đúng kết quả gốc: \num{1461233.85} đ, 22 lệnh, Win Rate 59,09\%, Sharpe 2,2955.
 \item \fn{test_indicators_are_causal}: chỉ báo tại thời điểm $t$ không thay đổi khi bỏ dữ liệu sau $t$ (không nhìn tương lai).
 \item \fn{test_risk_plan_atr}, \fn{test_confirmation_rule}: công thức SL/TP/sizing và luật xác nhận 3/4 chỉ báo.
-\item \fn{test_backtest_rules}: đủ 7 chỉ số, vốn cuối khớp tổng lãi/lỗ, không giữ qua đêm, không chồng vị thế.
+\item \fn{test_backtest_rules}: đủ 7 chỉ số, vốn cuối khớp tổng lãi/lỗ, không giữ qua đêm, không chồng vị thế, không vào lệnh sau 14:15, chờ đủ 10 phút sau SL, SL khớp đúng mức SL hoặc giá mở cửa.
 \item \fn{test_endpoints}: các endpoint API trả đúng dữ liệu và báo lỗi 400 khi tham số sai.
 \end{itemize}
 
@@ -267,7 +271,7 @@ pytest tests/ -v              # 6 passed
 \midrule
 \fn{ModuleNotFoundError} & Chưa cài thư viện hoặc chưa kích hoạt venv & \fn{pip install -r requirements.txt} trong venv \\
 \fn{ModuleNotFoundError: src} & Chạy lệnh ngoài thư mục module & \fn{cd Trading_Signal_And_Backtesting} \\
-\fn{FileNotFoundError} (dữ liệu) & Sai đường dẫn trong \fn{.env} & Kiểm tra \fn{VN30_SPOT_CSV}, \fn{VN30_AI_SIGNAL_CSV} \\
+\fn{FileNotFoundError} (dữ liệu) & Sai đường dẫn trong \fn{.env} & Kiểm tra \fn{VN30_SPOT_CSV}, \fn{VN30_AI_SIGNAL_CSV}, \fn{VN30_FUT_CSV} \\
 \fn{ValueError}: thiếu chỉ báo & Dữ liệu spot không phủ giai đoạn tín hiệu & Dữ liệu spot phải có trước giai đoạn tín hiệu ít nhất 80 nến \\
 API trả 400 & \fn{start}/\fn{end} ngoài 03/09 -- 04/12/2026 & Chọn khoảng thời gian trong phạm vi dữ liệu \\
 Cổng 8000 đang bận & Ứng dụng khác dùng cổng & \fn{python main.py api --port 8001} \\
@@ -282,13 +286,13 @@ Cổng 8000 đang bận & Ứng dụng khác dùng cổng & \fn{python main.py a
 \item \textbf{Trạng thái:} hoàn thành đủ chức năng của 2 module theo tài liệu phân công. Engine đã được kiểm chứng tái lập chính xác kết quả của Module 5.
 \item \textbf{Hạn chế:}
   (i) giai đoạn backtest 03/09 -- 04/12/2026 là tập Val\_Select dùng để chọn BiLSTM, nên kết quả AI có thiên lệch thuận lợi;
-  (ii) chiến lược AI chỉ có 8 lệnh, toàn bộ là SELL;
-  (iii) dữ liệu VN30F1M không có High/Low, nên SL/TP được kiểm tra theo giá đóng cửa nến 5 phút;
+  (ii) chiến lược AI chỉ có 6 lệnh, toàn bộ là SELL;
+  (iii) khi một nến chạm cả SL và TP, engine giả định chạm SL trước vì dữ liệu 5 phút không cho biết thứ tự;
   (iv) chưa sinh được tín hiệu realtime vì thiếu luồng dữ liệu VN30F1M và tin tức FiNTA;
   (v) Buy \& Hold chưa điều chỉnh chênh lệch khi chuyển hợp đồng đáo hạn;
   (vi) phí, thuế, ký quỹ là giả định nghiên cứu.
 \item \textbf{Lưu ý khi sửa đổi:} hằng số chi phí trong \fn{src/config.py} phải giữ thống nhất với Module 5; sau khi sửa engine cần chạy \fn{pytest} để bảo đảm test tái lập vẫn đạt.
-\item \textbf{Việc tiếp theo:} chạy Forward Test V12 (21/12/2026 -- 20/03/2027) rồi backtest lại 4 chiến lược trên giai đoạn đó; bổ sung dữ liệu High/Low của futures; kết nối \fn{infer_latest} của Module 5 để sinh tín hiệu mới.
+\item \textbf{Việc tiếp theo:} chạy Forward Test V12 (21/12/2026 -- 20/03/2027) rồi backtest lại 4 chiến lược trên giai đoạn đó; kết nối \fn{infer_latest} của Module 5 để sinh tín hiệu mới.
 \end{itemize}
 
 % =====================================================================
@@ -302,6 +306,7 @@ Cổng 8000 đang bận & Ứng dụng khác dùng cổng & \fn{python main.py a
 \textbf{Version} & \textbf{Date} & \textbf{Description} \\
 \midrule
 1.0.0 & 2026-12-14 & Phát hành đầu tiên: Signal Engine (xác nhận 4 chỉ báo, giải thích, rủi ro ATR, SQLite), Backtesting Engine (SL/TP, 7 chỉ số, so sánh 4 chiến lược), REST API, 6 test \\
+1.1.0 & 2026-12-14 & Sửa theo góp ý: chờ 2 nến sau Stop Loss; không mở lệnh mới sau 14:15; SL/TP kích hoạt theo High/Low VN30F1M (file đã làm sạch) thay cho giá đóng cửa \\
 \bottomrule
 \end{tabularx}
 \end{table}

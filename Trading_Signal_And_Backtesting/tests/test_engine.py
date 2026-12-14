@@ -21,7 +21,9 @@ def grid():
 def test_reproduces_forecast_module_h05(grid):
     """Engine phải tái lập đúng kết quả Val_Select H05 BiLSTM của module Forecast."""
     ref = json.loads((MODELS_DIR / "H05" / "locked_selection.json").read_text(encoding="utf-8"))["winner"]["select"]
-    r = run_backtest("ai_bilstm_raw", BacktestConfig(exit_mode="horizon", use_sl_tp=False), grid)
+    cfg = BacktestConfig(exit_mode="horizon", use_sl_tp=False, cooldown_bars_after_sl=0)
+    cfg.signal.last_entry_time = None
+    r = run_backtest("ai_bilstm_raw", cfg, grid)
     assert r.metrics["total_trades"] == ref["trades"]
     assert r.metrics["net_pnl_vnd"] == pytest.approx(ref["net_pnl_vnd"], abs=1e-3)
     assert r.metrics["win_rate_pct"] / 100 == pytest.approx(ref["win_rate"])
@@ -76,5 +78,18 @@ def test_backtest_rules(grid):
             assert (t["exit_time"] > t["entry_time"]).all()
             # không chồng vị thế
             assert (t["entry_time"].iloc[1:].to_numpy() >= t["exit_time"].iloc[:-1].to_numpy()).all()
+        if name != "buy_and_hold" and len(t):
+            # không mở lệnh mới sau 14:15
+            assert (t["entry_time"].dt.hour * 60 + t["entry_time"].dt.minute <= 14 * 60 + 15).all()
+            # sau Stop Loss chờ đủ 2 nến (10 phút) mới vào lệnh mới trong cùng phiên
+            prev = t.shift()
+            same_day = t["entry_time"].dt.date == prev["exit_time"].dt.date
+            after_sl = (prev["exit_reason"] == "stop_loss") & same_day
+            gap = (t["entry_time"] - prev["exit_time"]).dt.total_seconds() / 60
+            assert (gap[after_sl] >= 10).all()
+            # SL/TP khớp tại mức SL/TP, hoặc tại giá mở cửa nếu giá nhảy qua mức đó
+            sl = t[t["exit_reason"] == "stop_loss"]
+            d = sl["side"].map({"BUY": 1, "SELL": -1})
+            assert ((sl["exit_price"] - sl["stop_loss"]).abs().lt(1e-9) | (d * (sl["exit_price"] - sl["stop_loss"]) < 0)).all()
     bh = res["buy_and_hold"].trades
     assert len(bh) == 1 and bh["exit_reason"].iloc[0] == "end_of_period"
