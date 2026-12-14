@@ -5,18 +5,49 @@ Hằng số chi phí, ký quỹ và hợp đồng lấy nguyên từ engine củ
 """
 from __future__ import annotations
 
+import json
+import os
 from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
-MODELS_DIR = ROOT / "models"
-RESULTS_DIR = ROOT / "results"
+__version__ = "1.0.0"
 
-SPOT_CSV = DATA_DIR / "VN30_5m_DNSE_2020-05-11_2026-12-05.csv"
-AI_SIGNAL_CSV = DATA_DIR / "H05_BiLSTM_ValSelect_signals.csv"
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_dotenv(path: Path = ROOT / ".env") -> None:
+    """Đọc file .env (KEY=VALUE) nếu có; biến môi trường đã đặt sẵn được ưu tiên."""
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
+
+
+def _path(env: str, default: Path) -> Path:
+    v = os.environ.get(env)
+    if not v:
+        return default
+    p = Path(v)
+    return p if p.is_absolute() else ROOT / p
+
+
+DATA_DIR = _path("VN30_DATA_DIR", ROOT / "data")
+MODELS_DIR = _path("VN30_MODELS_DIR", ROOT / "models")
+RESULTS_DIR = _path("VN30_RESULTS_DIR", ROOT / "results")
+CONFIG_PATH = _path("VN30_CONFIG", ROOT / "configs" / "default_config.json")
+
+SPOT_CSV = _path("VN30_SPOT_CSV", DATA_DIR / "VN30_5m_DNSE_2020-05-11_2026-12-05.csv")
+AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "H05_BiLSTM_ValSelect_signals.csv")
 H30_SIGNAL_CSV = DATA_DIR / "H30_PatchTST_ValSelect_signals.csv"
-DB_PATH = RESULTS_DIR / "trading_signals.db"
+DB_PATH = _path("VN30_DB_PATH", RESULTS_DIR / "trading_signals.db")
+API_HOST = os.environ.get("API_HOST", "127.0.0.1")
+API_PORT = int(os.environ.get("API_PORT", "8000"))
 
 # ---- Hợp đồng VN30F1M và chi phí (giống vn30_v12_engine.py) ----
 MULTIPLIER = 100_000.0          # đồng / điểm
@@ -88,3 +119,11 @@ class BacktestConfig:
 
     def copy(self, **kw) -> "BacktestConfig":
         return replace(self, **kw)
+
+
+def load_default_config(path: Path | str | None = None) -> BacktestConfig:
+    """Cấu hình mặc định: đọc configs/default_config.json (hoặc VN30_CONFIG) nếu có."""
+    p = Path(path) if path else CONFIG_PATH
+    if p.exists():
+        return BacktestConfig.from_dict(json.loads(p.read_text(encoding="utf-8")))
+    return BacktestConfig()

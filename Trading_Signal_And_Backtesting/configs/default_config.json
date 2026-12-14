@@ -1,0 +1,36 @@
+{
+  "start": null,
+  "end": null,
+  "initial_capital": 100000000.0,
+  "fee_per_side": 7975.0,
+  "pit_rate": 0.001,
+  "slippage_ticks": 1.0,
+  "monthly_collateral_fee": 100000.0,
+  "use_sl_tp": true,
+  "exit_mode": "session",
+  "signal": {
+    "min_confirmations": 3,
+    "rsi_period": 14,
+    "rsi_lower": 30.0,
+    "rsi_mid": 50.0,
+    "rsi_upper": 70.0,
+    "macd_fast": 12,
+    "macd_slow": 26,
+    "macd_signal": 9,
+    "sma_fast": 20,
+    "sma_slow": 50,
+    "ichimoku_tenkan": 9,
+    "ichimoku_kijun": 26,
+    "ichimoku_senkou_b": 52,
+    "ichimoku_displacement": 26,
+    "atr_period": 14
+  },
+  "risk": {
+    "sl_atr_mult": 1.5,
+    "tp_atr_mult": 3.0,
+    "risk_pct": 1.0,
+    "contract_cap": 1,
+    "broker_margin": 0.2,
+    "margin_allocation": 0.65
+  }
+}
