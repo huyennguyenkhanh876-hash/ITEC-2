@@ -14,7 +14,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from .backtest_engine import clean, compare_strategies, comparison_table, run_backtest
-from .config import BacktestConfig, SignalConfig, RiskConfig, DB_PATH
+from .config import (BacktestConfig, SignalConfig, RiskConfig, DB_PATH, __version__,
+                     load_default_config)
 from .data_loader import build_grid, filter_period
 from .database import (get_signal, query_signals, signal_summary, save_signals,
                        save_backtest_run, list_backtest_runs)
@@ -29,7 +30,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(lifespan=lifespan, title="VN30 Trading Signal Support & Backtesting API", version="1.0.0",
+app = FastAPI(lifespan=lifespan, title="VN30 Trading Signal Support & Backtesting API", version=__version__,
               description="Tín hiệu BiLSTM H05 + 4 chỉ báo xác nhận, quản trị rủi ro ATR, "
                           "backtest và so sánh 4 chiến lược trên dữ liệu VN30/VN30F1M lịch sử.")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -44,14 +45,14 @@ def ensure_signal_db():
         total, _ = query_signals(limit=1)
         if total:
             return
-    cfg = BacktestConfig()
+    cfg = load_default_config()
     signals = generate_signals(build_grid(cfg.signal), cfg.signal, cfg.risk, cfg.initial_capital)
     save_signals(signals)
 
 
 @lru_cache(maxsize=1)
 def default_results():
-    return compare_strategies(BacktestConfig())
+    return compare_strategies(load_default_config())
 
 
 # ------------------------------------------------------------------ schema
@@ -121,13 +122,13 @@ def _bad(e: Exception):
 @app.get("/health", tags=["system"])
 def health():
     g = build_grid()
-    return dict(status="ok", data_from=str(g["decision_time"].iloc[0]), data_to=str(g["bar_end"].iloc[-1]),
+    return dict(status="ok", version=__version__, data_from=str(g["decision_time"].iloc[0]), data_to=str(g["bar_end"].iloc[-1]),
                 decision_bars=len(g), signals_db=str(DB_PATH.name))
 
 
 @app.get("/api/config/default", tags=["system"])
 def default_config():
-    return BacktestConfig().to_dict()
+    return load_default_config().to_dict()
 
 
 @app.get("/api/forecast/models", tags=["forecast"])
@@ -197,7 +198,7 @@ def comparison(include_reference: bool = Query(True, description="Kèm AI thô l
     res = default_results()
     if not include_reference:
         res = {k: v for k, v in res.items() if k in STRATEGIES}
-    return clean(dict(config=BacktestConfig().to_dict(),
+    return clean(dict(config=load_default_config().to_dict(),
                       strategies=comparison_table(res).to_dict(orient="records")))
 
 

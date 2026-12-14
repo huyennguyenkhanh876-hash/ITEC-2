@@ -1,0 +1,309 @@
+% =====================================================================
+%  MODULE 6 – TRADING SIGNAL SUPPORT & BACKTESTING
+%  Biên dịch bằng XeLaTeX:  latexmk -xelatex main.tex
+%  (Overleaf: Menu > Compiler > XeLaTeX)
+% =====================================================================
+\documentclass[a4paper,11pt]{article}
+\PassOptionsToPackage{obeyspaces}{url}
+
+% ---------- Font, ngôn ngữ ----------
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmainfont{TeX Gyre Termes}
+\setmathfont{Latin Modern Math}
+\setmonofont{DejaVu Sans Mono}[Scale=0.82]
+\usepackage{polyglossia}
+\setdefaultlanguage{vietnamese}
+
+% ---------- Trang ----------
+\usepackage[a4paper,left=2.2cm,right=2cm,top=2cm,bottom=2cm,footskip=0.9cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize Module 6 -- Trading Signal Support \& Backtesting}
+\fancyfoot[R]{\footnotesize \thepage}
+
+% ---------- Tiêu đề mục: 6.1, 6.2, ... ----------
+\usepackage{titlesec}
+\renewcommand{\thesection}{6.\arabic{section}}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+
+% ---------- Bảng, mã, màu ----------
+\usepackage[table]{xcolor}
+\definecolor{navy}{HTML}{173A59}
+\definecolor{codebg}{HTML}{F4F6F8}
+\usepackage{booktabs,tabularx,array}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.12}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=3pt}
+\captionsetup[table]{position=top}
+\usepackage{fancyvrb}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\newtcolorbox{code}{colback=codebg,colframe=codebg,boxrule=0pt,arc=1pt,
+  left=5pt,right=5pt,top=2pt,bottom=2pt,before skip=3pt,after skip=4pt,breakable}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.1em,itemsep=1pt}
+\usepackage{siunitx}
+\sisetup{group-separator={.},output-decimal-marker={,},group-minimum-digits=4}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\thetable}{6.\arabic{table}}
+\usepackage{url}
+\usepackage{float}
+\DeclareUrlCommand\fn{\urlstyle{tt}}
+
+\begin{document}
+
+{\Large\bfseries\color{navy} Module 6: Trading Signal Support \& Backtesting\par}
+\vspace{2pt}
+{\small Phiên bản 1.0.0 \,|\, 14/12/2026 \,|\, Mã nguồn: \fn{github.com/huyennguyenkhanh876-hash/ITEC-2}, thư mục \fn{Trading_Signal_And_Backtesting/}\par}
+\vspace{2pt}
+{\color{navy}\rule{\textwidth}{0.6pt}}
+
+% =====================================================================
+\section{Overview}
+
+Module 6 chuyển dự báo của mô hình BiLSTM (Module 5 -- Forecast VN30) thành tín hiệu giao dịch hợp đồng tương lai VN30F1M và kiểm định hiệu quả tín hiệu trên dữ liệu lịch sử. Module gồm hai thành phần, cung cấp kết quả cho Frontend qua REST API (FastAPI) dưới dạng JSON:
+
+\begin{itemize}
+\item \textbf{Trading Signal Support.} Tín hiệu BUY/SELL của BiLSTM H05 chỉ được giữ khi ít nhất 3/4 chỉ báo RSI(14), MACD(12,26,9), SMA20/50 và Ichimoku(9,26,52) đồng thuận; ngược lại là HOLD. Mỗi tín hiệu có câu giải thích bằng text và kế hoạch rủi ro theo ATR(14), với $d=\pm1$ là hướng lệnh và $E$ là giá vào:
+\begin{equation*}
+\mathrm{SL}=E-d\cdot1{,}5\,\mathrm{ATR},\quad
+\mathrm{TP}=E+d\cdot3\,\mathrm{ATR},\quad
+Q=\min\!\Big(\Big\lfloor\tfrac{1\%\cdot V}{1{,}5\,\mathrm{ATR}\cdot\num{100000}}\Big\rfloor,\ Q_{\text{ký quỹ}},\ 1\Big).
+\end{equation*}
+Lịch sử tín hiệu được lưu trong SQLite.
+\item \textbf{Backtesting Engine.} Mô phỏng khớp lệnh ở giá mở cửa nến kế tiếp; tính phí \num{7975} đ/chiều, thuế TNCN $0{,}1\%\times17\%$ giá trị hợp đồng, trượt giá 1 tick/chiều, ký quỹ 20\%; tự đóng lệnh khi chạm SL/TP hoặc hết phiên. Engine tính 7 chỉ số (Total Return, Annualized Return, Win Rate, Max Drawdown, Sharpe, Profit Factor, Total Trades), xuất Trade History, Equity Curve và so sánh 4 chiến lược: AI-based (BiLSTM), Moving Average, RSI, Buy \& Hold.
+\end{itemize}
+
+% =====================================================================
+\section{Project Structure}
+
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize]
+Trading_Signal_And_Backtesting/
+├── main.py                   # Điểm chạy: python main.py pipeline | api
+├── src/                      # Mã nguồn chính
+│   ├── indicators.py         # RSI, MACD, SMA, Ichimoku, ATR
+│   ├── signal_engine.py      # Xác nhận tín hiệu, giải thích, SL/TP/R:R/sizing
+│   ├── strategies.py         # AI-based, Moving Average, RSI, Buy & Hold
+│   ├── backtest_engine.py    # Khớp lệnh, SL/TP, chi phí, 7 chỉ số
+│   ├── data_loader.py, database.py, config.py, run_pipeline.py, api.py
+│   └── forecast_module/      # Engine gốc của Module 5 (tham chiếu)
+├── configs/default_config.json   # Cấu hình mặc định
+├── tests/                    # 6 test pytest trên dữ liệu thật
+├── examples/                 # Ví dụ dùng module và gọi API
+├── data/, models/            # Dữ liệu đầu vào, mô hình đã khóa của Module 5
+├── results/                  # Kết quả thực nghiệm (.csv, .json, .db)
+├── docs/                     # Thuật toán, công thức rủi ro, API, sample JSON
+├── requirements.txt
+├── .env.example
+└── README.md
+\end{Verbatim}
+\end{code}
+
+% =====================================================================
+\section{Requirements}
+
+\begin{itemize}
+\item \textbf{Python:} 3.10 trở lên (đã kiểm thử trên 3.10 và 3.13).
+\item \textbf{Operating System:} mã thuần Python, không phụ thuộc hệ điều hành (đã kiểm thử trên Linux).
+\item \textbf{Dependencies:} trong \fn{requirements.txt}: numpy, pandas, fastapi, uvicorn, pydantic, pytest, httpx.
+\item \textbf{Other requirements:} không cần dịch vụ ngoài; SQLite được tạo tự động trong \fn{results/}. Chỉ khi chạy lại mô hình dự báo gốc mới cần PyTorch (\fn{requirements-forecast.txt}).
+\end{itemize}
+
+% =====================================================================
+\section{Installation}
+
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize]
+git clone https://github.com/huyennguyenkhanh876-hash/ITEC-2.git
+cd ITEC-2/Trading_Signal_And_Backtesting
+python -m venv venv          # kích hoạt: venv\Scripts\activate (Windows) | source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env         # tùy chọn
+\end{Verbatim}
+\end{code}
+
+% =====================================================================
+\section{Configuration}
+
+Tham số nằm trong \fn{configs/default_config.json}. File \fn{.env} quy định đường dẫn dữ liệu, cơ sở dữ liệu và cổng API. Tham số dòng lệnh hoặc body của \fn{POST /api/backtest/run} ghi đè giá trị mặc định.
+
+\begin{table}[H]
+\centering\small
+\caption{Tham số cấu hình chính}
+\begin{tabularx}{\textwidth}{@{}p{5.1cm}Lr@{}}
+\toprule
+\textbf{Parameter} & \textbf{Description} & \textbf{Default} \\
+\midrule
+\fn{signal.min_confirmations} & Số chỉ báo tối thiểu đồng thuận với AI & 3 \\
+\fn{signal.rsi_lower/mid/upper} & Ngưỡng RSI & 30 / 50 / 70 \\
+\fn{signal.sma_fast / sma_slow} & Chu kỳ đường trung bình & 20 / 50 \\
+\fn{risk.sl_atr_mult / tp_atr_mult} & Bội số ATR(14) cho Stop Loss / Take Profit & 1,5 / 3,0 \\
+\fn{risk.risk_pct} & \% vốn chấp nhận rủi ro mỗi lệnh & 1,0 \\
+\fn{risk.contract_cap} & Số hợp đồng tối đa & 1 \\
+\fn{initial_capital} & Vốn ban đầu (đồng) & \num{100000000} \\
+\fn{fee_per_side} & Phí dịch vụ mỗi chiều (đồng/hợp đồng) & \num{7975} \\
+\fn{slippage_ticks} & Trượt giá mỗi chiều (1 tick = 0,1 điểm) & 1 \\
+\fn{start}, \fn{end} & Khoảng thời gian kiểm định (\fn{null} = toàn bộ) & null \\
+\fn{API_HOST}, \fn{API_PORT} (\fn{.env}) & Địa chỉ REST API & 127.0.0.1:8000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Input \& Output}
+
+\subsection*{Input}
+\begin{table}[H]
+\centering\small
+\caption{Dữ liệu đầu vào}
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}p{2.6cm}L@{}}
+\toprule
+\textbf{File (CSV)} & \textbf{Nguồn} & \textbf{Trường bắt buộc (kiểu)} \\
+\midrule
+\fn{VN30_5m_DNSE_*.csv} \newline VN30 spot, nến 5 phút & DNSE & \fn{Date} (datetime), \fn{Open}, \fn{High}, \fn{Low}, \fn{Close}, \fn{Volume} (float); \num{75495} dòng, 11/05/2020 -- 04/12/2026 \\
+\fn{H05_BiLSTM_ValSelect_signals.csv} \newline dự báo BiLSTM H05 & Module 5 & \fn{Anchor_Date}, \fn{Decision_Time}, \fn{Target_Date} (datetime); \fn{RawSignal} (int: $-1/0/1$); \fn{ExpectedPoints}, \fn{HurdleBuyPoints}, \fn{HurdleSellPoints}, \fn{Predicted_*_Log_Return} (float); \fn{F1M_Entry_Open}, \fn{F1M_Exit_Close} (float, giá VN30F1M dùng khớp lệnh); \num{2838} dòng, 03/09 -- 04/12/2026 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Output}
+\begin{itemize}
+\item \textbf{Tín hiệu} (bảng \fn{signals} trong \fn{results/trading_signals.db}, \fn{signals_h05_bilstm.csv}): \fn{decision_time}, \fn{signal}, \fn{ai_raw_signal}, \fn{confirmations}, \fn{indicator_checks[]}, \fn{risk} (\fn{entry_price}, \fn{stop_loss}, \fn{take_profit}, \fn{risk_reward}, \fn{contracts}, \fn{risk_vnd}), \fn{explanation}.
+\item \textbf{Backtest} (\fn{results/strategy_comparison.csv/.json}, \fn{trades/}, \fn{equity/}, \fn{backtests/*.json}): 7 chỉ số; Trade History (\fn{entry_time}, \fn{exit_time}, \fn{side}, giá vào/ra, SL, TP, \fn{exit_reason}, chi phí, \fn{net_pnl}); Equity Curve (\fn{time}, \fn{equity}, \fn{drawdown_pct}).
+\item \textbf{Bên sử dụng:} Frontend đọc qua REST API; JSON mẫu lấy từ response thật trong \fn{docs/sample_json/}.
+\end{itemize}
+
+% =====================================================================
+\section{Usage}
+
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize]
+python main.py pipeline                    # sinh tín hiệu, chạy backtest, ghi results/
+python main.py pipeline --start 2026-10-01 --end 2026-11-30 --slippage-ticks 2
+python main.py api                         # REST API: http://127.0.0.1:8000/docs
+\end{Verbatim}
+\end{code}
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize]
+from src.config import load_default_config
+from src.backtest_engine import run_backtest
+result = run_backtest("ai_bilstm", load_default_config())
+print(result.metrics["total_return_pct"], result.metrics["sharpe_ratio"])   # 0.8685 1.0227
+\end{Verbatim}
+\end{code}
+
+Kết quả chạy \fn{python main.py pipeline} với cấu hình mặc định (03/09 -- 04/12/2026, 66 phiên, vốn 100 triệu đồng):
+
+\begin{table}[H]
+\centering\small
+\caption{So sánh 4 chiến lược (\texttt{results/strategy\_comparison.csv})}
+\begin{tabularx}{\textwidth}{@{}Lrrrrrrr@{}}
+\toprule
+\textbf{Chiến lược} & \textbf{Total Ret.} & \textbf{Annual.} & \textbf{Win Rate} & \textbf{Max DD} & \textbf{Sharpe} & \textbf{PF} & \textbf{Trades} \\
+\midrule
+AI-based (BiLSTM + xác nhận) & \textbf{0,87\%} & \textbf{3,36\%} & \textbf{75,00\%} & $\mathbf{-1{,}08\%}$ & \textbf{1,02} & \textbf{1,52} & 8 \\
+Moving Average & $-1{,}11\%$ & $-4{,}17\%$ & 40,82\% & $-6{,}96\%$ & $-0{,}36$ & 0,93 & 49 \\
+RSI & $-20{,}14\%$ & $-57{,}63\%$ & 29,29\% & $-20{,}85\%$ & $-4{,}31$ & 0,53 & 99 \\
+Buy \& Hold & $-20{,}55\%$ & $-58{,}45\%$ & 0,00\% & $-25{,}86\%$ & $-2{,}34$ & 0,00 & 1 \\
+\midrule
+\textit{AI thô (không xác nhận)} & $-2{,}48\%$ & $-9{,}14\%$ & 47,06\% & $-3{,}96\%$ & $-1{,}59$ & 0,65 & 17 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Chiến lược AI là chiến lược duy nhất có lãi và có drawdown thấp nhất. Lớp xác nhận 4 chỉ báo nâng kết quả từ $-2{,}48\%$ (AI thô) lên $+0{,}87\%$. Trong kỳ, VN30F1M giảm khoảng 10\%, nên Buy \& Hold (1 hợp đồng, đòn bẩy khoảng 2 lần) lỗ 20,55\%.
+
+% =====================================================================
+\section{Integration}
+
+\begin{itemize}
+\item \textbf{Upstream:} Module 5 (Forecast VN30) cung cấp file dự báo BiLSTM H05 và mô hình đã khóa (\fn{models/H05|H30|H60/}); dữ liệu VN30 5 phút từ DNSE.
+\item \textbf{Downstream:} Frontend gọi REST API (CORS mở) để hiển thị tín hiệu, giải thích, thông số rủi ro, bảng so sánh, lịch sử lệnh và đường vốn.
+\item \textbf{Interfaces:} \fn{GET /api/signals}, \fn{GET /api/signals/{id}}, \fn{POST /api/signals/generate}, \fn{GET /api/backtest/comparison}, \fn{GET /api/backtest/{strategy}[/trades|/equity]}, \fn{POST /api/backtest/run}, \fn{GET /health}. Chi tiết và JSON mẫu trong \fn{docs/API.md}.
+\item \textbf{Execution order:} Module 5 xuất dự báo $\rightarrow$ \fn{python main.py pipeline} $\rightarrow$ \fn{python main.py api} $\rightarrow$ Frontend. Nếu chưa chạy pipeline, API tự sinh lịch sử tín hiệu khi khởi động lần đầu.
+\end{itemize}
+
+% =====================================================================
+\section{Testing}
+
+\begin{code}
+\begin{Verbatim}[fontsize=\footnotesize]
+pytest tests/ -v              # 6 passed
+\end{Verbatim}
+\end{code}
+
+\begin{itemize}
+\item \fn{test_reproduces_forecast_module_h05}: chạy lại đúng luật của Module 5 phải ra đúng kết quả gốc: \num{1461233.85} đ, 22 lệnh, Win Rate 59,09\%, Sharpe 2,2955.
+\item \fn{test_indicators_are_causal}: chỉ báo tại thời điểm $t$ không thay đổi khi bỏ dữ liệu sau $t$ (không nhìn tương lai).
+\item \fn{test_risk_plan_atr}, \fn{test_confirmation_rule}: công thức SL/TP/sizing và luật xác nhận 3/4 chỉ báo.
+\item \fn{test_backtest_rules}: đủ 7 chỉ số, vốn cuối khớp tổng lãi/lỗ, không giữ qua đêm, không chồng vị thế.
+\item \fn{test_endpoints}: các endpoint API trả đúng dữ liệu và báo lỗi 400 khi tham số sai.
+\end{itemize}
+
+% =====================================================================
+\section{Troubleshooting}
+
+\begin{table}[H]
+\centering\small
+\caption{Lỗi thường gặp}
+\begin{tabularx}{\textwidth}{@{}p{4.6cm}p{4.6cm}L@{}}
+\toprule
+\textbf{Issue} & \textbf{Possible Cause} & \textbf{Solution} \\
+\midrule
+\fn{ModuleNotFoundError} & Chưa cài thư viện hoặc chưa kích hoạt venv & \fn{pip install -r requirements.txt} trong venv \\
+\fn{ModuleNotFoundError: src} & Chạy lệnh ngoài thư mục module & \fn{cd Trading_Signal_And_Backtesting} \\
+\fn{FileNotFoundError} (dữ liệu) & Sai đường dẫn trong \fn{.env} & Kiểm tra \fn{VN30_SPOT_CSV}, \fn{VN30_AI_SIGNAL_CSV} \\
+\fn{ValueError}: thiếu chỉ báo & Dữ liệu spot không phủ giai đoạn tín hiệu & Dữ liệu spot phải có trước giai đoạn tín hiệu ít nhất 80 nến \\
+API trả 400 & \fn{start}/\fn{end} ngoài 03/09 -- 04/12/2026 & Chọn khoảng thời gian trong phạm vi dữ liệu \\
+Cổng 8000 đang bận & Ứng dụng khác dùng cổng & \fn{python main.py api --port 8001} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+\section{Handover Notes}
+
+\begin{itemize}
+\item \textbf{Trạng thái:} hoàn thành đủ chức năng của 2 module theo tài liệu phân công. Engine đã được kiểm chứng tái lập chính xác kết quả của Module 5.
+\item \textbf{Hạn chế:}
+  (i) giai đoạn backtest 03/09 -- 04/12/2026 là tập Val\_Select dùng để chọn BiLSTM, nên kết quả AI có thiên lệch thuận lợi;
+  (ii) chiến lược AI chỉ có 8 lệnh, toàn bộ là SELL;
+  (iii) dữ liệu VN30F1M không có High/Low, nên SL/TP được kiểm tra theo giá đóng cửa nến 5 phút;
+  (iv) chưa sinh được tín hiệu realtime vì thiếu luồng dữ liệu VN30F1M và tin tức FiNTA;
+  (v) Buy \& Hold chưa điều chỉnh chênh lệch khi chuyển hợp đồng đáo hạn;
+  (vi) phí, thuế, ký quỹ là giả định nghiên cứu.
+\item \textbf{Lưu ý khi sửa đổi:} hằng số chi phí trong \fn{src/config.py} phải giữ thống nhất với Module 5; sau khi sửa engine cần chạy \fn{pytest} để bảo đảm test tái lập vẫn đạt.
+\item \textbf{Việc tiếp theo:} chạy Forward Test V12 (21/12/2026 -- 20/03/2027) rồi backtest lại 4 chiến lược trên giai đoạn đó; bổ sung dữ liệu High/Low của futures; kết nối \fn{infer_latest} của Module 5 để sinh tín hiệu mới.
+\end{itemize}
+
+% =====================================================================
+\section{Version History}
+
+\begin{table}[H]
+\centering\small
+\caption{Lịch sử phiên bản}
+\begin{tabularx}{\textwidth}{@{}p{2cm}p{2.4cm}L@{}}
+\toprule
+\textbf{Version} & \textbf{Date} & \textbf{Description} \\
+\midrule
+1.0.0 & 2026-12-14 & Phát hành đầu tiên: Signal Engine (xác nhận 4 chỉ báo, giải thích, rủi ro ATR, SQLite), Backtesting Engine (SL/TP, 7 chỉ số, so sánh 4 chiến lược), REST API, 6 test \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

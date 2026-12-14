@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 from .backtest_engine import (compare_strategies, comparison_table, run_backtest, clean)
-from .config import BacktestConfig, RESULTS_DIR, DB_PATH, MODELS_DIR
+from .config import BacktestConfig, RESULTS_DIR, DB_PATH, MODELS_DIR, load_default_config
 from .data_loader import build_grid, filter_period
 from .database import save_signals, save_backtest_run
 from .signal_engine import generate_signals
@@ -58,19 +58,27 @@ def replication_check(grid: pd.DataFrame) -> dict:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--config", type=Path, help="File cấu hình JSON (mặc định configs/default_config.json)")
     ap.add_argument("--start"); ap.add_argument("--end")
-    ap.add_argument("--capital", type=float, default=100_000_000.0)
-    ap.add_argument("--slippage-ticks", type=float, default=1.0)
-    ap.add_argument("--min-confirmations", type=int, default=3)
-    ap.add_argument("--sl-atr", type=float, default=1.5)
-    ap.add_argument("--tp-atr", type=float, default=3.0)
-    ap.add_argument("--risk-pct", type=float, default=1.0)
+    ap.add_argument("--capital", type=float)
+    ap.add_argument("--slippage-ticks", type=float)
+    ap.add_argument("--min-confirmations", type=int)
+    ap.add_argument("--sl-atr", type=float)
+    ap.add_argument("--tp-atr", type=float)
+    ap.add_argument("--risk-pct", type=float)
     ap.add_argument("--out", type=Path, default=RESULTS_DIR)
     a = ap.parse_args(argv)
 
-    cfg = BacktestConfig(start=a.start, end=a.end, initial_capital=a.capital, slippage_ticks=a.slippage_ticks)
-    cfg.signal.min_confirmations = a.min_confirmations
-    cfg.risk.sl_atr_mult, cfg.risk.tp_atr_mult, cfg.risk.risk_pct = a.sl_atr, a.tp_atr, a.risk_pct
+    cfg = load_default_config(a.config)          # tham số dòng lệnh ghi đè file cấu hình
+    for attr, val in [("start", a.start), ("end", a.end), ("initial_capital", a.capital),
+                      ("slippage_ticks", a.slippage_ticks)]:
+        if val is not None:
+            setattr(cfg, attr, val)
+    if a.min_confirmations is not None:
+        cfg.signal.min_confirmations = a.min_confirmations
+    for attr, val in [("sl_atr_mult", a.sl_atr), ("tp_atr_mult", a.tp_atr), ("risk_pct", a.risk_pct)]:
+        if val is not None:
+            setattr(cfg.risk, attr, val)
     out: Path = a.out
     out.mkdir(parents=True, exist_ok=True)
 
