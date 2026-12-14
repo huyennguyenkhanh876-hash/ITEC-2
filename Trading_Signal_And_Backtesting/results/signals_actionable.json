@@ -1076,7 +1076,7 @@
       "anchor_time": "2026-11-16T14:20:00",
       "horizon": "H05",
       "model": "BiLSTM",
-      "signal": "SELL",
+      "signal": "HOLD",
       "ai_raw_signal": "SELL",
       "confirmations": 4,
       "min_confirmations": 3,
@@ -1123,23 +1123,8 @@
         "atr": 2.329653939365948
       },
       "futures_reference_close": 1845.8,
-      "risk": {
-        "entry_price": 1845.8,
-        "stop_loss": 1849.3,
-        "take_profit": 1838.8,
-        "atr": 2.3297,
-        "sl_distance_points": 3.4945,
-        "tp_distance_points": 6.989,
-        "risk_reward": 2.0,
-        "contracts": 1,
-        "contracts_by_risk": 2,
-        "contracts_by_margin": 1,
-        "sizing_limited_by": "margin",
-        "risk_vnd": 349448.0,
-        "risk_pct_of_capital": 0.3494,
-        "margin_vnd": 36985330.0
-      },
-      "explanation": "SELL: BiLSTM H05 dự báo VN30F1M giảm 0,99 điểm sau 5 phút (ngưỡng chi phí mua 0,77, bán 0,77 điểm), VN30 dự báo giảm 12,92 bps. Xác nhận 4/4 chỉ báo (cần 3): RSI đạt (RSI(14) = 42,6, cần trong (30; 50) cho xu hướng giảm chưa quá bán); MACD đạt (MACD -1,45 < đường tín hiệu -1,25); MA đạt (SMA20 1.848,55 < SMA50 1.850,92); Ichimoku đạt (giá 1.846,56 dưới mây (1.847,46 – 1.852,94)). Entry dự kiến 1.845,8; SL 1.849,3 (3,49 điểm = 1,5×ATR 2,33); TP 1.838,8; R/R 1:2,0; 1 hợp đồng, rủi ro 349.448 đ (0,35% vốn)."
+      "risk": null,
+      "explanation": "HOLD: AI gợi ý SELL vì BiLSTM H05 dự báo VN30F1M giảm 0,99 điểm sau 5 phút (ngưỡng chi phí mua 0,77, bán 0,77 điểm), VN30 dự báo giảm 12,92 bps và 4/4 chỉ báo xác nhận, nhưng đã sau 14:15 nên không mở lệnh mới (tránh mở lệnh sát giờ đóng cửa). RSI đạt (RSI(14) = 42,6, cần trong (30; 50) cho xu hướng giảm chưa quá bán); MACD đạt (MACD -1,45 < đường tín hiệu -1,25); MA đạt (SMA20 1.848,55 < SMA50 1.850,92); Ichimoku đạt (giá 1.846,56 dưới mây (1.847,46 – 1.852,94))."
     },
     {
       "decision_time": "2026-11-18T14:25:00",

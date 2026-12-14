@@ -11,6 +11,8 @@
     "monthly_collateral_fee": 100000.0,
     "use_sl_tp": true,
     "exit_mode": "session",
+    "cooldown_bars_after_sl": 2,
+    "sl_tp_check": "high_low",
     "signal": {
       "min_confirmations": 3,
       "rsi_period": 14,
@@ -26,7 +28,8 @@
       "ichimoku_kijun": 26,
       "ichimoku_senkou_b": 52,
       "ichimoku_displacement": 26,
-      "atr_period": 14
+      "atr_period": 14,
+      "last_entry_time": "14:15"
     },
     "risk": {
       "sl_atr_mult": 1.5,
@@ -60,6 +63,8 @@
     "decision_bars": 2838,
     "signals_generated": 1,
     "signals_blocked_in_position": 0,
+    "signals_blocked_after_cutoff": 0,
+    "signals_blocked_cooldown": 0,
     "rejected_by_margin_or_risk": 0,
     "period_start": "2026-09-03 09:20:00",
     "period_end": "2026-12-04 14:30:00"

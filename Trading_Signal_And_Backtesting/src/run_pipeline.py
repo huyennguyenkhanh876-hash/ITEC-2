@@ -39,7 +39,9 @@ def forecast_module_summary() -> list[dict]:
 def replication_check(grid: pd.DataFrame) -> dict:
     """Chạy lại tín hiệu thô H05 với đúng luật của module Forecast (thoát sau 5 phút, không SL/TP)
     để kiểm tra Backtest Engine cho kết quả trùng với file winner_Val_Select của module Forecast."""
-    r = run_backtest("ai_bilstm_raw", BacktestConfig(exit_mode="horizon", use_sl_tp=False), grid)
+    cfg = BacktestConfig(exit_mode="horizon", use_sl_tp=False, cooldown_bars_after_sl=0)
+    cfg.signal.last_entry_time = None          # module Forecast không có mốc ngừng mở lệnh
+    r = run_backtest("ai_bilstm_raw", cfg, grid)
     lock = json.loads((MODELS_DIR / "H05" / "locked_selection.json").read_text(encoding="utf-8"))
     ref = lock["winner"]["select"]
     pairs = {

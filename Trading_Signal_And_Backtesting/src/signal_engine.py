@@ -64,8 +64,24 @@ def confirm_series(grid: pd.DataFrame, cfg: SignalConfig) -> tuple[np.ndarray, n
         + (grid.sma_fast < grid.sma_slow).astype(int) \
         + (grid.close < grid.cloud_bottom).astype(int)
     n = np.where(raw > 0, bull, np.where(raw < 0, bear, 0))
-    final = np.where((raw != 0) & (n >= cfg.min_confirmations), raw, 0)
+    final = np.where((raw != 0) & (n >= cfg.min_confirmations) & ~after_cutoff(grid, cfg), raw, 0)
     return n.astype(int), final.astype(int)
+
+
+def is_late(ts: pd.Timestamp, cfg: SignalConfig) -> bool:
+    if not cfg.last_entry_time:
+        return False
+    hh, mm = map(int, cfg.last_entry_time.split(":"))
+    return ts.hour * 60 + ts.minute > hh * 60 + mm
+
+
+def after_cutoff(grid: pd.DataFrame, cfg: SignalConfig) -> np.ndarray:
+    """True khi thời điểm quyết định sau mốc ngừng mở lệnh mới (mặc định 14:15)."""
+    if not cfg.last_entry_time:
+        return np.zeros(len(grid), dtype=bool)
+    hh, mm = map(int, cfg.last_entry_time.split(":"))
+    t = grid["decision_time"]
+    return ((t.dt.hour * 60 + t.dt.minute) > hh * 60 + mm).to_numpy()
 
 
 # ------------------------------------------------------------------ rủi ro
@@ -104,7 +120,7 @@ def risk_plan(side: int, entry: float, atr_value: float, capital: float,
 
 # ------------------------------------------------------------------ giải thích
 def explain(row: pd.Series, raw: int, final: int, checks: list[dict], plan: dict | None,
-            cfg: SignalConfig) -> str:
+            cfg: SignalConfig, late: bool = False) -> str:
     exp = row["ai_expected_points"]
     ai_part = (f"BiLSTM H05 dự báo VN30F1M {'tăng' if exp > 0 else 'giảm'} {fmt(abs(exp))} điểm sau 5 phút "
                f"(ngưỡng chi phí mua {fmt(row['ai_buy_hurdle'])}, bán {fmt(row['ai_sell_hurdle'])} điểm), "
@@ -115,6 +131,9 @@ def explain(row: pd.Series, raw: int, final: int, checks: list[dict], plan: dict
     n = sum(c["passed"] for c in checks)
     parts = "; ".join(f"{c['indicator']} {'đạt' if c['passed'] else 'không đạt'} ({c['detail']})" for c in checks)
     head = SIGNAL_NAME[final] if final else "HOLD"
+    if final == 0 and late and n >= cfg.min_confirmations:
+        return (f"HOLD: AI gợi ý {SIGNAL_NAME[raw]} vì {ai_part} và {n}/4 chỉ báo xác nhận, "
+                f"nhưng đã sau {cfg.last_entry_time} nên không mở lệnh mới (tránh mở lệnh sát giờ đóng cửa). {parts}.")
     if final == 0:
         return (f"HOLD: AI gợi ý {SIGNAL_NAME[raw]} vì {ai_part}, nhưng chỉ {n}/4 chỉ báo xác nhận "
                 f"(cần {cfg.min_confirmations}). {parts}.")
@@ -153,7 +172,8 @@ def build_signal_record(row: pd.Series, n_confirm: int, final: int, capital: flo
                         cloud_bottom=float(row["cloud_bottom"]), atr=float(row["atr"])),
         futures_reference_close=float(row["fut_ref_close"]),
         risk=plan,
-        explanation=explain(row, raw, final, checks, plan, cfg),
+        explanation=explain(row, raw, final, checks, plan, cfg,
+                            late=is_late(row["decision_time"], cfg)),
     )
 
 

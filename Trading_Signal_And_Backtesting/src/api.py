@@ -64,6 +64,8 @@ class SignalParams(BaseModel):
     sma_fast: int = Field(20, ge=2, le=500)
     sma_slow: int = Field(50, ge=3, le=1000)
     atr_period: int = Field(14, ge=2, le=200)
+    last_entry_time: Optional[str] = Field("14:15", pattern=r"^\d{2}:\d{2}$",
+                                           description="Không mở lệnh mới sau mốc HH:MM; null = không giới hạn")
 
 
 class RiskParams(BaseModel):
@@ -82,6 +84,8 @@ class BacktestRequest(BaseModel):
     slippage_ticks: float = Field(1, ge=0, le=50)
     use_sl_tp: bool = True
     exit_mode: Literal["session", "horizon"] = "session"
+    cooldown_bars_after_sl: int = Field(2, ge=0, le=50, description="Số nến 5 phút chờ sau Stop Loss")
+    sl_tp_check: Literal["high_low", "close"] = Field("high_low", description="Kích hoạt SL/TP theo High/Low hoặc giá đóng cửa")
     include_trades: bool = True
     include_equity: bool = True
     max_equity_points: Optional[int] = Field(None, ge=10, description="Giảm số điểm equity để vẽ nhanh")
@@ -92,6 +96,7 @@ class BacktestRequest(BaseModel):
         return BacktestConfig(start=self.start, end=self.end, initial_capital=self.initial_capital,
                               fee_per_side=self.fee_per_side, slippage_ticks=self.slippage_ticks,
                               use_sl_tp=self.use_sl_tp, exit_mode=self.exit_mode,
+                              cooldown_bars_after_sl=self.cooldown_bars_after_sl, sl_tp_check=self.sl_tp_check,
                               signal=SignalConfig(**self.signal.model_dump()),
                               risk=RiskConfig(**self.risk.model_dump()))
 

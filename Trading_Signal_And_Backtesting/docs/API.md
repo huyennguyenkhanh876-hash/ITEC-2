@@ -90,7 +90,7 @@ Số liệu được rút gọn để dễ đọc; bản đầy đủ nằm tron
 {
   "start": "2026-11-01", "end": "2026-11-30", "only_actionable": true, "capital": 100000000,
   "signal": {"min_confirmations": 2, "rsi_lower": 30, "rsi_mid": 50, "rsi_upper": 70,
-             "sma_fast": 20, "sma_slow": 50, "atr_period": 14},
+             "sma_fast": 20, "sma_slow": 50, "atr_period": 14, "last_entry_time": "14:15"},
   "risk": {"sl_atr_mult": 1.5, "tp_atr_mult": 3.0, "risk_pct": 1.0, "contract_cap": 1}
 }
 ```
@@ -103,13 +103,14 @@ Response: `{ "count", "counts": {"BUY","SELL","HOLD"}, "items": [Signal] }`
 
 ```json
 {
-  "total_return_pct": 0.8685, "annualized_return_pct": 3.3567, "win_rate_pct": 75.0,
-  "max_drawdown_pct": -1.0842, "sharpe_ratio": 1.0227, "profit_factor": 1.5186, "total_trades": 8,
-  "net_pnl_vnd": 868454.85, "final_equity_vnd": 100868454.85, "gross_pnl_vnd": 1710000.0,
-  "total_cost_vnd": 841545.15, "avg_net_trade_vnd": 108556.86, "long_trades": 0, "short_trades": 8,
-  "exit_reasons": {"session_end": 4, "take_profit": 2, "stop_loss": 2},
-  "exposure_pct": 0.95, "trading_days": 66, "decision_bars": 2838,
-  "signals_generated": 12, "signals_blocked_in_position": 4, "rejected_by_margin_or_risk": 0,
+  "total_return_pct": -0.2454, "annualized_return_pct": -0.9338, "win_rate_pct": 50.0,
+  "max_drawdown_pct": -1.3394, "sharpe_ratio": -0.2914, "profit_factor": 0.8915, "total_trades": 6,
+  "net_pnl_vnd": -245426.8, "final_equity_vnd": 99754573.2, "gross_pnl_vnd": 460000.0,
+  "total_cost_vnd": 705426.8, "avg_net_trade_vnd": -40904.47, "long_trades": 0, "short_trades": 6,
+  "exit_reasons": {"stop_loss": 3, "take_profit": 2, "session_end": 1},
+  "exposure_pct": 0.67, "trading_days": 66, "decision_bars": 2838,
+  "signals_generated": 11, "signals_blocked_in_position": 2, "signals_blocked_after_cutoff": 0,
+  "signals_blocked_cooldown": 3, "rejected_by_margin_or_risk": 0,
   "period_start": "2026-09-03 09:20:00", "period_end": "2026-12-04 14:30:00"
 }
 ```
@@ -119,14 +120,14 @@ Response: `{ "count", "counts": {"BUY","SELL","HOLD"}, "items": [Signal] }`
 ```json
 {"trade_id": 1, "side": "SELL", "contracts": 1,
  "entry_time": "2026-09-21T09:20:00", "exit_time": "2026-09-21T09:30:00",
- "entry_price": 1970.3, "exit_price": 1957.0, "entry_fill": 1970.2, "exit_fill": 1957.1,
- "stop_loss": 1976.5, "take_profit": 1957.8, "atr_at_entry": 4.16, "bars_held": 2,
- "exit_reason": "take_profit", "gross_pnl": 1330000.0, "service_fees": 15950.0, "pit_tax": 33382.05,
- "slippage_cost": 20000.0, "collateral_fee": 100000.0, "total_cost": 169332.05,
- "net_pnl": 1160667.95, "equity_after": 101160667.95}
+ "entry_price": 1970.3, "exit_price": 1957.8, "entry_fill": 1970.2, "exit_fill": 1957.9,
+ "stop_loss": 1976.5, "take_profit": 1957.8, "atr_at_entry": 4.1592, "bars_held": 2,
+ "exit_reason": "take_profit", "gross_pnl": 1250000.0, "service_fees": 15950.0, "pit_tax": 33388.85,
+ "slippage_cost": 20000.0, "collateral_fee": 100000.0, "total_cost": 169338.85,
+ "net_pnl": 1080661.15, "equity_after": 101080661.15}
 ```
 
-`exit_reason` nhận một trong các giá trị: `stop_loss`, `take_profit`, `session_end`, `end_of_period`, `horizon`.
+`exit_reason` nhận một trong các giá trị: `stop_loss`, `take_profit`, `session_end`, `end_of_period`, `horizon`. Với SL/TP, `exit_price` là đúng mức SL/TP khi giá chạm trong nến, hoặc giá mở cửa nếu giá mở cửa đã vượt qua mức đó.
 
 ### Điểm Equity Curve
 
@@ -151,6 +152,7 @@ Request (`sample_json/backtest_run_request.json`):
   "start": "2026-10-01", "end": "2026-11-30",
   "initial_capital": 200000000, "fee_per_side": 7975, "slippage_ticks": 2,
   "use_sl_tp": true, "exit_mode": "session",
+  "cooldown_bars_after_sl": 2, "sl_tp_check": "high_low",
   "include_trades": false, "include_equity": true, "max_equity_points": 10,
   "signal": {"min_confirmations": 2},
   "risk": {"sl_atr_mult": 2, "tp_atr_mult": 4, "risk_pct": 1.5}

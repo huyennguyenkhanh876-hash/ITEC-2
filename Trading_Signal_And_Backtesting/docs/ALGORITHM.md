@@ -18,7 +18,7 @@ Module Forecast (BiLSTM H05) ──► dự báo + tín hiệu thô + giá VN30F
 Lưới quyết định có một dòng cho mỗi nến 5 phút. Tại `decision_time` (lúc nến spot `anchor_time` vừa đóng):
 - chỉ báo dùng dữ liệu đến hết nến `anchor_time`;
 - lệnh khớp ở giá mở cửa nến VN30F1M bắt đầu tại `decision_time`;
-- giá đóng cửa nến đó dùng để kiểm tra SL/TP và đánh giá vị thế.
+- giá cao nhất/thấp nhất của nến đó (file VN30F1M đã làm sạch) dùng để kiểm tra SL/TP; giá đóng cửa dùng để đánh giá vị thế.
 
 Mỗi ngày có 43 lần xét tín hiệu: 09:20–11:25 và 13:05–14:25. Đây là lưới do module Forecast tạo; các mẫu có target vượt nghỉ trưa hoặc qua đêm đã bị loại.
 
@@ -42,7 +42,7 @@ Tín hiệu thô lấy từ winner H05 đã khóa (`models/H05/locked_selection.
 | MA | SMA20 và SMA50 của giá đóng cửa | SMA20 > SMA50 | SMA20 < SMA50 |
 | Ichimoku (9, 26, 52, 26) | Span A = (Tenkan + Kijun)/2, Span B = mid(52), cả hai trễ 26 nến | Giá > đỉnh mây | Giá < đáy mây |
 
-Tín hiệu cuối cùng = tín hiệu thô nếu **số chỉ báo đồng thuận ≥ `min_confirmations`** (mặc định 3), ngược lại HOLD. Mọi ngưỡng đều nằm trong `SignalConfig` và đổi được qua API (`POST /api/signals/generate`, `POST /api/backtest/run`).
+Tín hiệu cuối cùng = tín hiệu thô nếu **số chỉ báo đồng thuận ≥ `min_confirmations`** (mặc định 3) **và thời điểm quyết định không sau `last_entry_time`** (mặc định 14:15, tránh mở lệnh sát giờ đóng cửa), ngược lại HOLD. Mọi ngưỡng đều nằm trong `SignalConfig` và đổi được qua API (`POST /api/signals/generate`, `POST /api/backtest/run`).
 
 ### 2.3 Giải thích tín hiệu
 
@@ -78,17 +78,21 @@ Bảng `backtest_runs` lưu các lần chạy backtest khi gọi API với `save
 ### 3.2 Mô phỏng khớp lệnh
 
 1. Mỗi lần chỉ giữ 1 vị thế. Tín hiệu mới khi đang có vị thế bị bỏ qua và được đếm vào `signals_blocked_in_position`.
+   Không mở lệnh mới sau 14:15 (`signals_blocked_after_cutoff`). Sau khi chạm Stop Loss, chờ `cooldown_bars_after_sl` nến (mặc định 2 nến = 10 phút) trong cùng phiên mới mở lệnh mới (`signals_blocked_cooldown`). Hai quy tắc này áp dụng cho AI, Moving Average, RSI; Buy & Hold không bị ảnh hưởng.
 2. Vào lệnh ở giá mở cửa nến kế tiếp. Giá khớp có tính trượt giá: `entry ± slippage_ticks × 0,1`.
 3. Số hợp đồng = min(theo rủi ro, theo ký quỹ, `contract_cap`). Xem `RISK_FORMULAS.md`. Nếu ra 0 thì lệnh bị từ chối.
-4. Tại giá đóng cửa của mỗi nến, lệnh đóng khi xảy ra điều kiện nào đến trước:
-   - chạm **Stop Loss**: side × (Close − SL) ≤ 0;
-   - chạm **Take Profit**: side × (Close − TP) ≥ 0;
-   - **hết phiên**: nến 14:25–14:30, không giữ qua đêm;
+4. Trong mỗi nến, lệnh đóng khi xảy ra điều kiện nào đến trước (`sl_tp_check="high_low"`, mặc định):
+   - giá mở cửa đã vượt qua SL hoặc TP (từ nến thứ 2 của lệnh): thoát ở **giá mở cửa**;
+   - chạm **Stop Loss** trong nến: Low ≤ SL (lệnh mua) hoặc High ≥ SL (lệnh bán), thoát ở **giá SL**;
+   - chạm **Take Profit** trong nến: High ≥ TP (lệnh mua) hoặc Low ≤ TP (lệnh bán), thoát ở **giá TP**;
+   - nếu cùng một nến chạm cả SL và TP: giả định chạm SL trước (thận trọng);
+   - **hết phiên**: nến 14:25–14:30, thoát ở giá đóng cửa, không giữ qua đêm;
    - **hết kỳ backtest**.
-5. Giá thoát = giá đóng cửa nến kích hoạt ∓ trượt giá.
-6. `exit_mode="horizon"` đóng lệnh ngay cuối nến vào lệnh, giống module Forecast. Chế độ này chỉ dùng để đối chiếu.
+5. Giá thoát được trừ thêm trượt giá theo chiều bất lợi.
+6. `sl_tp_check="close"` kiểm tra SL/TP theo giá đóng cửa nến (cách làm của phiên bản 1.0.0).
+7. `exit_mode="horizon"` đóng lệnh ngay cuối nến vào lệnh, giống module Forecast. Chế độ này chỉ dùng để đối chiếu.
 
-**Lý do kiểm tra SL/TP theo giá đóng cửa:** dữ liệu VN30F1M từ module Forecast chỉ có giá mở và đóng của từng nến, không có High/Low. Vì vậy giá thoát thực tế có thể xấu hơn mức SL khi giá biến động mạnh trong nến.
+High/Low lấy từ file `data/VN30F1M_5m_2018-08-13_2026-12-05_cleaned.csv` (VN30F1M 5 phút đã làm sạch), ghép theo thời điểm bắt đầu nến. Engine kiểm tra giá mở và đóng cửa của file này trùng khớp với giá khớp lệnh trong file tín hiệu của module Forecast (khớp cả 2.838/2.838 nến).
 
 ### 3.3 Chi phí
 
@@ -127,17 +131,19 @@ API còn trả thêm: PnL ròng, PnL gộp, tổng chi phí, số lệnh long/sh
 
 | Chiến lược | Total Return | Annualized | Win Rate | Max DD | Sharpe | Profit Factor | Trades |
 |---|---|---|---|---|---|---|---|
-| AI-based (BiLSTM + xác nhận) | 0,87% | 3,36% | 75,00% | −1,08% | 1,02 | 1,52 | 8 |
-| Moving Average | −1,11% | −4,17% | 40,82% | −6,96% | −0,36 | 0,93 | 49 |
-| RSI | −20,14% | −57,63% | 29,29% | −20,85% | −4,31 | 0,53 | 99 |
+| AI-based (BiLSTM + xác nhận) | −0,25% | −0,93% | 50,00% | −1,34% | −0,29 | 0,89 | 6 |
+| Moving Average | −0,58% | −2,21% | 40,43% | −6,13% | −0,19 | 0,96 | 47 |
+| RSI | −17,81% | −52,71% | 27,27% | −17,84% | −4,69 | 0,51 | 88 |
 | Buy & Hold | −20,55% | −58,45% | 0,00% | −25,86% | −2,34 | 0,00 | 1 |
-| AI thô (tham chiếu) | −2,48% | −9,14% | 47,06% | −3,96% | −1,59 | 0,65 | 17 |
+| AI thô (tham chiếu) | −3,81% | −13,78% | 30,77% | −3,83% | −2,92 | 0,37 | 13 |
+
+Cấu hình trên gồm: không mở lệnh sau 14:15, chờ 2 nến sau Stop Loss, SL/TP kích hoạt theo High/Low.
 
 ## 4. Giới hạn cần biết khi đọc kết quả
 
 - **Không phải test độc lập.** Giai đoạn 03/09–04/12/2026 là Val_Select của module Forecast, tức là chính giai đoạn dùng để chọn BiLSTM. Kết quả của chiến lược AI vì vậy có thiên lệch thuận lợi so với 3 chiến lược đối chứng.
-- **Mẫu nhỏ.** Chiến lược AI chỉ có 8 lệnh trong 66 phiên, nên win rate 75% chưa có ý nghĩa thống kê.
-- **SL/TP theo giá đóng cửa.** SL/TP kiểm tra theo giá đóng cửa nến 5 phút vì không có High/Low của futures.
+- **Mẫu nhỏ, một chiều.** Chiến lược AI chỉ có 6 lệnh trong 66 phiên, toàn bộ là SELL, nên các chỉ số chưa có ý nghĩa thống kê.
+- **Thứ tự chạm SL/TP trong nến.** Dữ liệu 5 phút không cho biết giá chạm SL hay TP trước khi cả hai cùng nằm trong một nến; engine giả định chạm SL trước.
 - **Chỉ báo tính trên spot.** Chỉ báo dùng VN30 spot, lệnh khớp trên VN30F1M.
 - **Buy & Hold chưa điều chỉnh đáo hạn.** Chiến lược này dùng chuỗi VN30F1M liên tục, chưa điều chỉnh chênh lệch khi chuyển hợp đồng đáo hạn và chưa tính chi phí roll. Trong kỳ, futures giảm 200,8 điểm còn spot giảm 196,2 điểm, nên sai lệch nhỏ. Với vốn 100 triệu, 1 hợp đồng tương đương đòn bẩy khoảng 2 lần.
 - **Sizing bị ký quỹ giới hạn.** Với vốn 100 triệu, ký quỹ chỉ đủ 1 hợp đồng (≈ 39 triệu đ/hợp đồng so với 65 triệu được phân bổ). Theo rủi ro 1% thì được 2 hợp đồng, nên số hợp đồng thực tế bị giới hạn bởi ký quỹ và `contract_cap`.

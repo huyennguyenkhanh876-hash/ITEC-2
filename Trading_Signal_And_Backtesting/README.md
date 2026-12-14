@@ -1,9 +1,9 @@
 # Module 6 – Trading Signal Support & Backtesting (VN30F1M)
 
-Phiên bản 1.0.0. Backend và REST API cho 2 chức năng:
+Phiên bản 1.1.0. Backend và REST API cho 2 chức năng:
 
 1. **Trading Signal Support**: sinh tín hiệu BUY / SELL / HOLD từ dự báo BiLSTM H05 (Module 5 – Forecast VN30), xác nhận bằng 4 chỉ báo (RSI, MACD, SMA20/50, Ichimoku Cloud), giải thích bằng text, tính Entry / Stop Loss / Take Profit / Risk-Reward / Position Sizing theo ATR, lưu lịch sử vào SQLite.
-2. **Backtesting Engine**: mô phỏng khớp lệnh VN30F1M có phí, thuế, trượt giá, ký quỹ, tự động SL/TP; tính 7 chỉ số; xuất Trade History, Equity Curve; so sánh 4 chiến lược AI-based (BiLSTM), Moving Average, RSI, Buy & Hold.
+2. **Backtesting Engine**: mô phỏng khớp lệnh VN30F1M có phí, thuế, trượt giá, ký quỹ, tự động SL/TP theo High/Low trong nến, chờ 2 nến sau Stop Loss, không mở lệnh mới sau 14:15; tính 7 chỉ số; xuất Trade History, Equity Curve; so sánh 4 chiến lược AI-based (BiLSTM), Moving Average, RSI, Buy & Hold.
 
 Mọi kết quả tính trực tiếp từ dữ liệu lịch sử thật trong `data/`, không hardcode.
 
@@ -66,6 +66,9 @@ Muốn chạy lại mô hình dự báo gốc trong `src/forecast_module/` thì 
 | `signal.min_confirmations` | Số chỉ báo tối thiểu đồng thuận với AI | 3 |
 | `signal.rsi_lower / rsi_mid / rsi_upper` | Ngưỡng RSI | 30 / 50 / 70 |
 | `signal.sma_fast / sma_slow` | Chu kỳ SMA | 20 / 50 |
+| `signal.last_entry_time` | Không mở lệnh mới sau mốc này | "14:15" |
+| `cooldown_bars_after_sl` | Số nến 5 phút chờ sau Stop Loss (trong cùng phiên) | 2 |
+| `sl_tp_check` | Kích hoạt SL/TP theo `high_low` (trong nến) hoặc `close` | high_low |
 | `risk.sl_atr_mult / tp_atr_mult` | Bội số ATR(14) cho SL / TP | 1,5 / 3,0 |
 | `risk.risk_pct` | % vốn chấp nhận rủi ro mỗi lệnh | 1,0 |
 | `risk.contract_cap` | Số hợp đồng tối đa | 1 |
@@ -114,7 +117,7 @@ Danh sách endpoint và JSON mẫu: [docs/API.md](docs/API.md), `docs/sample_jso
 pytest tests/ -v
 ```
 
-6 test chạy trên dữ liệu thật: tái lập đúng kết quả Val_Select H05 của Module 5 (+1.461.233,85 đ, 22 lệnh, Sharpe 2,2955); chỉ báo không nhìn tương lai; công thức SL/TP/sizing; luật xác nhận; ràng buộc backtest (không qua đêm, không chồng vị thế); các endpoint API.
+6 test chạy trên dữ liệu thật: tái lập đúng kết quả Val_Select H05 của Module 5 (+1.461.233,85 đ, 22 lệnh, Sharpe 2,2955); chỉ báo không nhìn tương lai; công thức SL/TP/sizing; luật xác nhận; ràng buộc backtest (không qua đêm, không chồng vị thế, không vào lệnh sau 14:15, chờ 10 phút sau Stop Loss, SL khớp đúng mức hoặc giá mở cửa); các endpoint API.
 
 ## Xử lý sự cố
 
@@ -122,7 +125,8 @@ pytest tests/ -v
 |---|---|---|
 | `ModuleNotFoundError` | Chưa cài thư viện hoặc chưa kích hoạt venv | `pip install -r requirements.txt` trong venv |
 | `ModuleNotFoundError: src` | Chạy lệnh ngoài thư mục module | `cd Trading_Signal_And_Backtesting` rồi chạy lại |
-| `FileNotFoundError` dữ liệu | Sai đường dẫn trong `.env` | Kiểm tra `VN30_SPOT_CSV`, `VN30_AI_SIGNAL_CSV` |
+| `FileNotFoundError` dữ liệu | Sai đường dẫn trong `.env` | Kiểm tra `VN30_SPOT_CSV`, `VN30_AI_SIGNAL_CSV`, `VN30_FUT_CSV` |
+| `ValueError: Thiếu High/Low VN30F1M` | Không tìm thấy file VN30F1M đã làm sạch | Đặt file vào `data/` hoặc dùng `sl_tp_check: "close"` |
 | `ValueError: ... không có đủ chỉ báo` | Dữ liệu spot không phủ giai đoạn tín hiệu | Dùng file spot có dữ liệu trước giai đoạn tín hiệu ít nhất 80 nến |
 | API trả 400 "Khoảng thời gian không có dữ liệu" | `start`/`end` ngoài 03/09–04/12/2026 | Chọn khoảng thời gian trong phạm vi dữ liệu |
 | Cổng 8000 đang bận | Ứng dụng khác dùng cổng | `python main.py api --port 8001` |
@@ -139,3 +143,4 @@ pytest tests/ -v
 | Phiên bản | Ngày | Mô tả |
 |---|---|---|
 | 1.0.0 | 2026-12-14 | Phát hành đầu tiên: Signal Engine, Backtest Engine, so sánh 4 chiến lược, SQLite, FastAPI |
+| 1.1.0 | 2026-12-14 | Sửa theo góp ý: chờ 2 nến sau Stop Loss, không mở lệnh mới sau 14:15; SL/TP kích hoạt theo High/Low VN30F1M (file đã làm sạch) thay cho giá đóng cửa |

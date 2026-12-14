@@ -49,14 +49,21 @@ Ví dụ: Entry 1.970, ATR 3,0, vốn 100 triệu, SELL.
 
 ## Kích hoạt SL/TP trong backtest
 
-Tại giá đóng cửa mỗi nến 5 phút của VN30F1M:
+Kiểm tra trong từng nến 5 phút của VN30F1M theo giá mở cửa O, cao nhất H, thấp nhất L:
 
 ```
-Chạm SL : side × (Close − SL) ≤ 0
-Chạm TP : side × (Close − TP) ≥ 0
+Giá mở cửa vượt qua mức (từ nến thứ 2 của lệnh): d × (O − SL) ≤ 0 → thoát ở O (Stop Loss)
+                                                  d × (O − TP) ≥ 0 → thoát ở O (Take Profit)
+Chạm SL trong nến : lệnh mua L ≤ SL, lệnh bán H ≥ SL → thoát ở SL
+Chạm TP trong nến : lệnh mua H ≥ TP, lệnh bán L ≤ TP → thoát ở TP
 ```
 
-Thứ tự kiểm tra: SL trước, rồi TP, rồi hết phiên (nến 14:25–14:30), rồi hết kỳ.
+Cùng một nến chạm cả SL và TP: giả định chạm SL trước. Thứ tự kiểm tra: SL, TP, hết phiên (nến 14:25–14:30), hết kỳ. Giá thoát được trừ thêm trượt giá theo chiều bất lợi.
+
+## Quy tắc mở lệnh
+
+- Không mở lệnh mới khi thời điểm quyết định sau 14:15 (`signal.last_entry_time`).
+- Sau khi một lệnh chạm Stop Loss, không mở lệnh mới trong 2 nến 5 phút kế tiếp của cùng phiên (`cooldown_bars_after_sl`).
 
 ## Chi phí mỗi lệnh (giống module Forecast)
 

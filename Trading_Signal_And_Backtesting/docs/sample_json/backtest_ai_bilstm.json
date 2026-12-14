@@ -11,6 +11,8 @@
     "monthly_collateral_fee": 100000.0,
     "use_sl_tp": true,
     "exit_mode": "session",
+    "cooldown_bars_after_sl": 2,
+    "sl_tp_check": "high_low",
     "signal": {
       "min_confirmations": 3,
       "rsi_period": 14,
@@ -26,7 +28,8 @@
       "ichimoku_kijun": 26,
       "ichimoku_senkou_b": 52,
       "ichimoku_displacement": 26,
-      "atr_period": 14
+      "atr_period": 14,
+      "last_entry_time": "14:15"
     },
     "risk": {
       "sl_atr_mult": 1.5,
@@ -38,30 +41,32 @@
     }
   },
   "metrics": {
-    "total_return_pct": 0.86845485,
-    "annualized_return_pct": 3.3567104244279555,
-    "win_rate_pct": 75.0,
-    "max_drawdown_pct": -1.0842316879605685,
-    "sharpe_ratio": 1.0227110098058287,
-    "profit_factor": 1.5186387619529758,
-    "total_trades": 8,
-    "net_pnl_vnd": 868454.8500000001,
-    "final_equity_vnd": 100868454.85,
-    "gross_pnl_vnd": 1710000.0,
-    "total_cost_vnd": 841545.1499999999,
-    "avg_net_trade_vnd": 108556.85625000001,
+    "total_return_pct": -0.24542679999999262,
+    "annualized_return_pct": -0.9338482577114005,
+    "win_rate_pct": 50.0,
+    "max_drawdown_pct": -1.3393706912848025,
+    "sharpe_ratio": -0.29144181586100754,
+    "profit_factor": 0.8914683301891034,
+    "total_trades": 6,
+    "net_pnl_vnd": -245426.80000000005,
+    "final_equity_vnd": 99754573.2,
+    "gross_pnl_vnd": 460000.0,
+    "total_cost_vnd": 705426.7999999999,
+    "avg_net_trade_vnd": -40904.466666666674,
     "long_trades": 0,
-    "short_trades": 8,
+    "short_trades": 6,
     "exit_reasons": {
-      "session_end": 4,
+      "stop_loss": 3,
       "take_profit": 2,
-      "stop_loss": 2
+      "session_end": 1
     },
-    "exposure_pct": 0.9513742071881607,
+    "exposure_pct": 0.6694855532064834,
     "trading_days": 66,
     "decision_bars": 2838,
-    "signals_generated": 12,
-    "signals_blocked_in_position": 4,
+    "signals_generated": 11,
+    "signals_blocked_in_position": 2,
+    "signals_blocked_after_cutoff": 0,
+    "signals_blocked_cooldown": 3,
     "rejected_by_margin_or_risk": 0,
     "period_start": "2026-09-03 09:20:00",
     "period_end": "2026-12-04 14:30:00"
@@ -74,22 +79,22 @@
       "entry_time": "2026-09-21T09:20:00",
       "exit_time": "2026-09-21T09:30:00",
       "entry_price": 1970.3,
-      "exit_price": 1957.0,
+      "exit_price": 1957.8,
       "entry_fill": 1970.2,
-      "exit_fill": 1957.1,
+      "exit_fill": 1957.9,
       "stop_loss": 1976.5,
       "take_profit": 1957.8,
       "atr_at_entry": 4.1592,
       "bars_held": 2,
       "exit_reason": "take_profit",
-      "gross_pnl": 1330000.0,
+      "gross_pnl": 1250000.0,
       "service_fees": 15950.0,
-      "pit_tax": 33382.05,
+      "pit_tax": 33388.85,
       "slippage_cost": 20000.0,
       "collateral_fee": 100000.0,
-      "total_cost": 169332.05,
-      "net_pnl": 1160667.95,
-      "equity_after": 101160667.95
+      "total_cost": 169338.85,
+      "net_pnl": 1080661.15,
+      "equity_after": 101080661.15
     },
     {
       "trade_id": 2,
@@ -113,34 +118,10 @@
       "collateral_fee": 0.0,
       "total_cost": 68853.5,
       "net_pnl": -568853.5,
-      "equity_after": 100591814.45
+      "equity_after": 100511807.65
     },
     {
       "trade_id": 3,
-      "side": "SELL",
-      "contracts": 1,
-      "entry_time": "2026-09-21T14:10:00",
-      "exit_time": "2026-09-21T14:30:00",
-      "entry_price": 1938.0,
-      "exit_price": 1934.0,
-      "entry_fill": 1937.9,
-      "exit_fill": 1934.1,
-      "stop_loss": 1943.2,
-      "take_profit": 1927.6,
-      "atr_at_entry": 3.4591,
-      "bars_held": 4,
-      "exit_reason": "session_end",
-      "gross_pnl": 400000.0,
-      "service_fees": 15950.0,
-      "pit_tax": 32912.0,
-      "slippage_cost": 20000.0,
-      "collateral_fee": 0.0,
-      "total_cost": 68862.0,
-      "net_pnl": 331138.0,
-      "equity_after": 100922952.45
-    },
-    {
-      "trade_id": 4,
       "side": "SELL",
       "contracts": 1,
       "entry_time": "2026-10-01T14:15:00",
@@ -161,103 +142,79 @@
       "collateral_fee": 100000.0,
       "total_cost": 168118.25,
       "net_pnl": 81881.75,
-      "equity_after": 101004834.2
+      "equity_after": 100593689.4
+    },
+    {
+      "trade_id": 4,
+      "side": "SELL",
+      "contracts": 1,
+      "entry_time": "2026-11-02T13:35:00",
+      "exit_time": "2026-11-02T14:05:00",
+      "entry_price": 1815.5,
+      "exit_price": 1822.5,
+      "entry_fill": 1815.4,
+      "exit_fill": 1822.6,
+      "stop_loss": 1822.5,
+      "take_profit": 1801.6,
+      "atr_at_entry": 4.6444,
+      "bars_held": 6,
+      "exit_reason": "stop_loss",
+      "gross_pnl": -700000.0,
+      "service_fees": 15950.0,
+      "pit_tax": 30923.0,
+      "slippage_cost": 20000.0,
+      "collateral_fee": 100000.0,
+      "total_cost": 166873.0,
+      "net_pnl": -866873.0,
+      "equity_after": 99726816.4
     },
     {
       "trade_id": 5,
       "side": "SELL",
       "contracts": 1,
-      "entry_time": "2026-11-02T13:35:00",
-      "exit_time": "2026-11-02T14:30:00",
-      "entry_price": 1815.5,
-      "exit_price": 1813.0,
-      "entry_fill": 1815.4,
-      "exit_fill": 1813.1,
-      "stop_loss": 1822.5,
-      "take_profit": 1801.6,
-      "atr_at_entry": 4.6444,
-      "bars_held": 11,
-      "exit_reason": "session_end",
-      "gross_pnl": 250000.0,
-      "service_fees": 15950.0,
-      "pit_tax": 30842.25,
-      "slippage_cost": 20000.0,
-      "collateral_fee": 100000.0,
-      "total_cost": 166792.25,
-      "net_pnl": 83207.75,
-      "equity_after": 101088041.95
-    },
-    {
-      "trade_id": 6,
-      "side": "SELL",
-      "contracts": 1,
-      "entry_time": "2026-11-16T14:25:00",
-      "exit_time": "2026-11-16T14:30:00",
-      "entry_price": 1845.8,
-      "exit_price": 1845.0,
-      "entry_fill": 1845.7,
-      "exit_fill": 1845.1,
-      "stop_loss": 1849.3,
-      "take_profit": 1838.8,
-      "atr_at_entry": 2.3297,
-      "bars_held": 1,
-      "exit_reason": "session_end",
-      "gross_pnl": 80000.0,
-      "service_fees": 15950.0,
-      "pit_tax": 31371.8,
-      "slippage_cost": 20000.0,
-      "collateral_fee": 0.0,
-      "total_cost": 67321.8,
-      "net_pnl": 12678.2,
-      "equity_after": 101100720.15
-    },
-    {
-      "trade_id": 7,
-      "side": "SELL",
-      "contracts": 1,
       "entry_time": "2026-11-19T09:20:00",
       "exit_time": "2026-11-19T10:10:00",
       "entry_price": 1809.4,
-      "exit_price": 1800.0,
+      "exit_price": 1800.2,
       "entry_fill": 1809.3,
-      "exit_fill": 1800.1,
+      "exit_fill": 1800.3,
       "stop_loss": 1814.0,
       "take_profit": 1800.2,
       "atr_at_entry": 3.0807,
       "bars_held": 10,
       "exit_reason": "take_profit",
-      "gross_pnl": 940000.0,
+      "gross_pnl": 920000.0,
       "service_fees": 15950.0,
-      "pit_tax": 30679.9,
+      "pit_tax": 30681.6,
       "slippage_cost": 20000.0,
       "collateral_fee": 0.0,
-      "total_cost": 66629.9,
-      "net_pnl": 873370.1,
-      "equity_after": 101974090.25
+      "total_cost": 66631.6,
+      "net_pnl": 853368.4,
+      "equity_after": 100580184.8
     },
     {
-      "trade_id": 8,
+      "trade_id": 6,
       "side": "SELL",
       "contracts": 1,
       "entry_time": "2026-11-27T09:20:00",
       "exit_time": "2026-11-27T09:35:00",
       "entry_price": 1741.0,
-      "exit_price": 1751.4,
+      "exit_price": 1748.6,
       "entry_fill": 1740.9,
-      "exit_fill": 1751.5,
+      "exit_fill": 1748.7,
       "stop_loss": 1748.6,
       "take_profit": 1725.7,
       "atr_at_entry": 5.0954,
       "bars_held": 3,
       "exit_reason": "stop_loss",
-      "gross_pnl": -1040000.0,
+      "gross_pnl": -760000.0,
       "service_fees": 15950.0,
-      "pit_tax": 29685.4,
+      "pit_tax": 29661.6,
       "slippage_cost": 20000.0,
       "collateral_fee": 0.0,
-      "total_cost": 65635.4,
-      "net_pnl": -1105635.4,
-      "equity_after": 100868454.85
+      "total_cost": 65611.6,
+      "net_pnl": -825611.6,
+      "equity_after": 99754573.2
     }
   ],
   "equity_curve": [
@@ -291,122 +248,122 @@
     },
     {
       "time": "2026-09-22T10:10:00",
-      "equity": 100922952.45,
-      "realized_equity": 100922952.45,
+      "equity": 100511807.65,
+      "realized_equity": 100511807.65,
       "position": 0,
-      "drawdown_pct": -0.2349880687991246
+      "drawdown_pct": -0.5627718433260376
     },
     {
       "time": "2026-09-25T11:15:00",
-      "equity": 100922952.45,
-      "realized_equity": 100922952.45,
+      "equity": 100511807.65,
+      "realized_equity": 100511807.65,
       "position": 0,
-      "drawdown_pct": -0.2349880687991246
+      "drawdown_pct": -0.5627718433260376
     },
     {
       "time": "2026-09-30T13:55:00",
-      "equity": 100922952.45,
-      "realized_equity": 100922952.45,
+      "equity": 100511807.65,
+      "realized_equity": 100511807.65,
       "position": 0,
-      "drawdown_pct": -0.2349880687991246
+      "drawdown_pct": -0.5627718433260376
     },
     {
       "time": "2026-10-06T09:50:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-10-09T10:55:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-10-14T13:35:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-10-20T09:30:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-10-23T10:35:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-10-28T13:15:00",
-      "equity": 101004834.2,
-      "realized_equity": 101004834.2,
+      "equity": 100593689.4,
+      "realized_equity": 100593689.4,
       "position": 0,
-      "drawdown_pct": -0.1540457898884351
+      "drawdown_pct": -0.481765497435116
     },
     {
       "time": "2026-11-02T14:20:00",
-      "equity": 101924834.2,
-      "realized_equity": 100904834.2,
-      "position": -1,
-      "drawdown_pct": 0.0
+      "equity": 99726816.4,
+      "realized_equity": 99726816.4,
+      "position": 0,
+      "drawdown_pct": -1.3393706912848025
     },
     {
       "time": "2026-11-06T10:15:00",
-      "equity": 101088041.95,
-      "realized_equity": 101088041.95,
+      "equity": 99726816.4,
+      "realized_equity": 99726816.4,
       "position": 0,
-      "drawdown_pct": -0.8209895621296925
+      "drawdown_pct": -1.3393706912848025
     },
     {
       "time": "2026-11-11T11:20:00",
-      "equity": 101088041.95,
-      "realized_equity": 101088041.95,
+      "equity": 99726816.4,
+      "realized_equity": 99726816.4,
       "position": 0,
-      "drawdown_pct": -0.8209895621296925
+      "drawdown_pct": -1.3393706912848025
     },
     {
       "time": "2026-11-16T14:00:00",
-      "equity": 101088041.95,
-      "realized_equity": 101088041.95,
+      "equity": 99726816.4,
+      "realized_equity": 99726816.4,
       "position": 0,
-      "drawdown_pct": -0.8209895621296925
+      "drawdown_pct": -1.3393706912848025
     },
     {
       "time": "2026-11-20T09:55:00",
-      "equity": 101974090.25,
-      "realized_equity": 101974090.25,
+      "equity": 100580184.8,
+      "realized_equity": 100580184.8,
       "position": 0,
-      "drawdown_pct": 0.0
+      "drawdown_pct": -0.49512571871420663
     },
     {
       "time": "2026-11-26T11:00:00",
-      "equity": 101974090.25,
-      "realized_equity": 101974090.25,
+      "equity": 100580184.8,
+      "realized_equity": 100580184.8,
       "position": 0,
-      "drawdown_pct": 0.0
+      "drawdown_pct": -0.49512571871420663
     },
     {
       "time": "2026-12-01T13:40:00",
-      "equity": 100868454.85,
-      "realized_equity": 100868454.85,
+      "equity": 99754573.2,
+      "realized_equity": 99754573.2,
       "position": 0,
-      "drawdown_pct": -1.0842316879605685
+      "drawdown_pct": -1.3119106413759352
     },
     {
       "time": "2026-12-04T14:30:00",
-      "equity": 100868454.85,
-      "realized_equity": 100868454.85,
+      "equity": 99754573.2,
+      "realized_equity": 99754573.2,
       "position": 0,
-      "drawdown_pct": -1.0842316879605685
+      "drawdown_pct": -1.3119106413759352
     }
   ]
 }

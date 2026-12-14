@@ -21,7 +21,7 @@ import pandas as pd
 
 from .config import (BacktestConfig, MULTIPLIER, TICK, VSDC_IM, TRADING_DAYS_PER_YEAR)
 from .data_loader import build_grid, filter_period
-from .signal_engine import risk_plan
+from .signal_engine import risk_plan, after_cutoff
 from .strategies import entry_signals, ALL_STRATEGIES
 
 
@@ -81,6 +81,11 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
 
     o = g["fut_open"].to_numpy(float)
     c = g["fut_close"].to_numpy(float)
+    hi = g["fut_high"].to_numpy(float)
+    lo = g["fut_low"].to_numpy(float)
+    use_hl = cfg.sl_tp_check == "high_low"
+    if use_hl and np.isnan(hi).any():
+        raise ValueError("Thiếu High/Low VN30F1M (VN30_FUT_CSV); dùng sl_tp_check='close' hoặc bổ sung file")
     atr = g["atr"].to_numpy(float)
     t_dec = g["decision_time"].to_numpy()
     t_end = g["bar_end"].to_numpy()
@@ -91,7 +96,10 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
     charged_months: set[str] = set()
     pos = None
     trades, eq_rows = [], []
-    rejected = blocked = 0
+    rejected = blocked = blocked_late = blocked_cooldown = 0
+    late = after_cutoff(g, cfg.signal)
+    dates = g["date"].to_numpy()
+    cooldown_until, cooldown_date = -1, None
 
     def charge_month(m: str) -> float:
         if m in charged_months:
@@ -104,6 +112,10 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
         if sig[i] != 0:
             if pos is not None:
                 blocked += 1
+            elif not hold_to_end and late[i]:
+                blocked_late += 1                  # sau 14:15: không mở lệnh mới
+            elif not hold_to_end and i <= cooldown_until and dates[i] == cooldown_date:
+                blocked_cooldown += 1              # đang trong thời gian chờ sau Stop Loss
             else:
                 side = int(sig[i])
                 entry = o[i]
@@ -130,26 +142,40 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
             realized -= fee
             pos["collateral"] += fee
 
-        # ---- kiểm tra đóng lệnh tại giá đóng cửa nến i
+        # ---- kiểm tra đóng lệnh trong nến i
         unreal = 0.0
         if pos is not None:
             side, k = pos["side"], pos["n"]
-            reason = None
+            reason, exit_ = None, c[i]
             if hold_to_end:
                 reason = "end_of_period" if i == n - 1 else None
             elif cfg.exit_mode == "horizon":
                 reason = "horizon"
             else:
-                if cfg.use_sl_tp and side * (c[i] - pos["sl"]) <= 0:
-                    reason = "stop_loss"
-                elif cfg.use_sl_tp and side * (c[i] - pos["tp"]) >= 0:
-                    reason = "take_profit"
-                elif last_of_session[i]:
+                sl, tp = pos["sl"], pos["tp"]
+                if cfg.use_sl_tp and use_hl:
+                    # giá mở cửa nhảy qua SL/TP (từ nến thứ 2 của lệnh): khớp ở giá mở cửa
+                    if i > pos["entry_idx"] and side * (o[i] - sl) <= 0:
+                        reason, exit_ = "stop_loss", o[i]
+                    elif i > pos["entry_idx"] and side * (o[i] - tp) >= 0:
+                        reason, exit_ = "take_profit", o[i]
+                    else:
+                        worst, best = (lo[i], hi[i]) if side > 0 else (hi[i], lo[i])
+                        # cả SL và TP cùng nằm trong nến: giả định chạm SL trước (thận trọng)
+                        if side * (worst - sl) <= 0:
+                            reason, exit_ = "stop_loss", sl
+                        elif side * (best - tp) >= 0:
+                            reason, exit_ = "take_profit", tp
+                elif cfg.use_sl_tp:
+                    if side * (c[i] - sl) <= 0:
+                        reason = "stop_loss"
+                    elif side * (c[i] - tp) >= 0:
+                        reason = "take_profit"
+                if reason is None and last_of_session[i]:
                     reason = "session_end"
-                elif i == n - 1:
+                elif reason is None and i == n - 1:
                     reason = "end_of_period"
             if reason:
-                exit_ = c[i]
                 ep, xp = pos["entry"] + side * slip, exit_ - side * slip
                 gross = side * (exit_ - pos["entry"]) * MULTIPLIER * k
                 fees = 2 * cfg.fee_per_side * k
@@ -167,6 +193,8 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
                     gross_pnl=gross, service_fees=fees, pit_tax=tax, slippage_cost=slipcost,
                     collateral_fee=pos["collateral"], total_cost=fees + tax + slipcost + pos["collateral"],
                     net_pnl=net, equity_after=realized))
+                if reason == "stop_loss" and cfg.cooldown_bars_after_sl > 0:
+                    cooldown_until, cooldown_date = i + cfg.cooldown_bars_after_sl, dates[i]
                 pos = None
             else:
                 unreal = side * (c[i] - pos["entry"]) * MULTIPLIER * k
@@ -190,6 +218,7 @@ def run_backtest(strategy: str, cfg: BacktestConfig | None = None,
     eq["drawdown_pct"] = 100 * (eq["equity"] / peak - 1)
     metrics = compute_metrics(trades_df, eq, cfg.initial_capital, g)
     metrics.update(signals_generated=int((sig != 0).sum()), signals_blocked_in_position=blocked,
+                   signals_blocked_after_cutoff=blocked_late, signals_blocked_cooldown=blocked_cooldown,
                    rejected_by_margin_or_risk=rejected,
                    period_start=str(g["decision_time"].iloc[0]), period_end=str(g["bar_end"].iloc[-1]))
     return BacktestResult(strategy, cfg.to_dict(), metrics, trades_df, eq)

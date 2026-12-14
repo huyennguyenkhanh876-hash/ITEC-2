@@ -10,7 +10,7 @@ import os
 from dataclasses import dataclass, field, asdict, replace
 from pathlib import Path
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,6 +44,7 @@ CONFIG_PATH = _path("VN30_CONFIG", ROOT / "configs" / "default_config.json")
 
 SPOT_CSV = _path("VN30_SPOT_CSV", DATA_DIR / "VN30_5m_DNSE_2020-05-11_2026-12-05.csv")
 AI_SIGNAL_CSV = _path("VN30_AI_SIGNAL_CSV", DATA_DIR / "H05_BiLSTM_ValSelect_signals.csv")
+FUT_CSV = _path("VN30_FUT_CSV", DATA_DIR / "VN30F1M_5m_2018-08-13_2026-12-05_cleaned.csv")
 H30_SIGNAL_CSV = DATA_DIR / "H30_PatchTST_ValSelect_signals.csv"
 DB_PATH = _path("VN30_DB_PATH", RESULTS_DIR / "trading_signals.db")
 API_HOST = os.environ.get("API_HOST", "127.0.0.1")
@@ -80,6 +81,7 @@ class SignalConfig:
     ichimoku_senkou_b: int = 52
     ichimoku_displacement: int = 26
     atr_period: int = 14
+    last_entry_time: str | None = "14:15"   # không mở lệnh mới sau mốc này (HH:MM); None = không giới hạn
 
 
 @dataclass
@@ -104,6 +106,8 @@ class BacktestConfig:
     monthly_collateral_fee: float = MONTHLY_COLLATERAL_FEE
     use_sl_tp: bool = True
     exit_mode: str = "session"          # 'session': giữ tới SL/TP hoặc hết phiên; 'horizon': thoát cuối nến vào lệnh
+    cooldown_bars_after_sl: int = 2     # số nến 5 phút không mở lệnh mới sau khi chạm Stop Loss (trong cùng phiên)
+    sl_tp_check: str = "high_low"       # 'high_low': kích hoạt SL/TP trong nến theo High/Low VN30F1M; 'close': theo giá đóng cửa
     signal: SignalConfig = field(default_factory=SignalConfig)
     risk: RiskConfig = field(default_factory=RiskConfig)
 
